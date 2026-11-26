@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="区分数据容器、episode 元数据、视频索引和模型加载约定，避免按文件名猜测一段轨迹。">
+  <meta property="og:title" content="机器人数据格式：LeRobot 分片与 VLN episode 怎样对应 · PDFstudent 知识库">
+  <meta property="og:description" content="区分数据容器、episode 元数据、视频索引和模型加载约定，避免按文件名猜测一段轨迹。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pdfstudent.github.io">
+  <title>机器人数据格式：LeRobot 分片与 VLN episode 怎样对应 · PDFstudent 知识库</title>
+  <link rel="stylesheet" href="/assets/site.css?v=f77c20b32b24">
+</head>
+<body>
+  <div class="shell"><header class="site-header">
+    <a href="/" class="brand" aria-label="返回首页"><span class="brand-mark">PS</span><span>PDFstudent · 知识库</span></a>
+    <nav class="nav" aria-label="主导航"><a href="/">首页</a><a href="/topics/">主题</a><a href="/about/">关于</a><span class="visibility-pill">公开笔记</span></nav>
+  </header><main class="page-main article-page"><a class="back" href="/">← 返回首页</a><div class="article-layout"><aside class="article-sidebar"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">一条训练样本需要什么约定</a><ol><li class="toc-level-3"><a href="#section-2">容器与动作含义不是同一层</a></li><li class="toc-level-3"><a href="#section-3">VLA 和 VLN 都有 episode，但任务定义不同</a></li></ol></li><li class="toc-level-2"><a href="#section-4">LeRobot v3 为什么不能按文件名找轨迹</a><ol><li class="toc-level-3"><a href="#section-5">元数据负责定位片段</a></li><li class="toc-level-3"><a href="#section-6">与 v2 的差别影响迁移代码</a></li></ol></li><li class="toc-level-2"><a href="#section-7">判断转换成功的依据</a><ol><li class="toc-level-3"><a href="#section-8">用一个完整 episode 检查加载器实际读取</a></li></ol></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-engineering-index/">机器人工程交付与诊断</a><ol><li><a href="/entry/2026-10-29-eng-debug-ci/">日志时间线、版本确认与 CI 诊断</a></li><li><a href="/entry/2026-10-29-eng-build-deploy/">构建产物、完整部署与回滚</a></li><li><a href="/entry/2026-10-29-eng-linux-ops/">Linux 权限、软件包与桌面环境</a></li><li><a href="/entry/2026-10-29-ros-tf-frequency/">ROS 2 的 TF 频率与仿真时钟回跳</a></li><li><a href="/entry/2026-11-05-robot-visualization/">远程机器人可视化：连通、话题与画面为何要分层验收</a></li><li><a href="/entry/2026-11-09-visual-marker-geometry/">视觉标签制版：像素、检测尺寸、静区与安装孔</a></li><li><a href="/entry/2026-11-09-offline-model-loading/">离线模型已缓存，为什么 tokenizer 仍然访问网络</a></li><li><a href="/entry/2026-10-29-mixed-precision-inference/">混合精度与推理引擎：参数存储、算子计算和控制误差</a></li><li><a href="/entry/2026-10-30-conda-container-egl/">Conda 迁移到容器后：为什么 CUDA 可用而 EGL 渲染失败</a></li><li><a href="/entry/2026-11-03-runtime-assets/">容器安装、镜像快照与数据版本：运行环境究竟保存了什么</a></li><li><a href="/entry/2026-11-19-request-lifecycle/">导航请求为何被拒绝：类型、阶段与幂等日志</a></li><li><a href="/entry/2026-11-20-map-editor-event-loop/">地图编辑器卡住或空白：事件重入、缓存与保存边界</a></li><li><a href="/entry/2026-11-20-amr-software-acceptance/">AMR 软件怎样验收：从接口能力到故障恢复</a></li><li><a aria-current="page" href="/entry/2026-11-26-robot-dataset-contracts/">机器人数据格式：LeRobot 分片与 VLN episode 怎样对应</a></li></ol></nav></aside><details class="mobile-article-nav"><summary>目录与专题导航</summary><div class="mobile-article-nav-content"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">一条训练样本需要什么约定</a><ol><li class="toc-level-3"><a href="#section-2">容器与动作含义不是同一层</a></li><li class="toc-level-3"><a href="#section-3">VLA 和 VLN 都有 episode，但任务定义不同</a></li></ol></li><li class="toc-level-2"><a href="#section-4">LeRobot v3 为什么不能按文件名找轨迹</a><ol><li class="toc-level-3"><a href="#section-5">元数据负责定位片段</a></li><li class="toc-level-3"><a href="#section-6">与 v2 的差别影响迁移代码</a></li></ol></li><li class="toc-level-2"><a href="#section-7">判断转换成功的依据</a><ol><li class="toc-level-3"><a href="#section-8">用一个完整 episode 检查加载器实际读取</a></li></ol></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-engineering-index/">机器人工程交付与诊断</a><ol><li><a href="/entry/2026-10-29-eng-debug-ci/">日志时间线、版本确认与 CI 诊断</a></li><li><a href="/entry/2026-10-29-eng-build-deploy/">构建产物、完整部署与回滚</a></li><li><a href="/entry/2026-10-29-eng-linux-ops/">Linux 权限、软件包与桌面环境</a></li><li><a href="/entry/2026-10-29-ros-tf-frequency/">ROS 2 的 TF 频率与仿真时钟回跳</a></li><li><a href="/entry/2026-11-05-robot-visualization/">远程机器人可视化：连通、话题与画面为何要分层验收</a></li><li><a href="/entry/2026-11-09-visual-marker-geometry/">视觉标签制版：像素、检测尺寸、静区与安装孔</a></li><li><a href="/entry/2026-11-09-offline-model-loading/">离线模型已缓存，为什么 tokenizer 仍然访问网络</a></li><li><a href="/entry/2026-10-29-mixed-precision-inference/">混合精度与推理引擎：参数存储、算子计算和控制误差</a></li><li><a href="/entry/2026-10-30-conda-container-egl/">Conda 迁移到容器后：为什么 CUDA 可用而 EGL 渲染失败</a></li><li><a href="/entry/2026-11-03-runtime-assets/">容器安装、镜像快照与数据版本：运行环境究竟保存了什么</a></li><li><a href="/entry/2026-11-19-request-lifecycle/">导航请求为何被拒绝：类型、阶段与幂等日志</a></li><li><a href="/entry/2026-11-20-map-editor-event-loop/">地图编辑器卡住或空白：事件重入、缓存与保存边界</a></li><li><a href="/entry/2026-11-20-amr-software-acceptance/">AMR 软件怎样验收：从接口能力到故障恢复</a></li><li><a aria-current="page" href="/entry/2026-11-26-robot-dataset-contracts/">机器人数据格式：LeRobot 分片与 VLN episode 怎样对应</a></li></ol></nav></div></details><article class="article-main"><header class="article-header"><p class="eyebrow">工程实践 · 2026-11-26</p><h1>机器人数据格式：LeRobot 分片与 VLN episode 怎样对应</h1><p class="article-summary">区分数据容器、episode 元数据、视频索引和模型加载约定，避免按文件名猜测一段轨迹。</p><div class="tags"><span class="tag">技术机制</span><span class="tag">验证边界</span></div></header><div class="article-body"><p>把机器人数据转换成 Parquet 或 MP4，并不意味着模型可以直接训练。真正需要对齐的是“哪一帧观察，对应哪个状态、动作、任务以及时间”。原讨论比较 VLA 与 VLN 的常用组织方式，重点是 LeRobot 分片如何恢复 episode，以及转换时哪些语义不能丢。</p>
+<p>以下版本说明来自 11 月 26 日原回答，未在本轮重新验证软件最新版。LeRobot 不是所有 VLA、VLN 数据的唯一格式：操作数据还常见 RLDS/TFRecord、HDF5、Zarr；传统 VLN 则往往把 JSON/JSONL/GZip 任务标注与场景资产、连通图、预计算特征分别存储。</p>
+<h2 id="section-1">一条训练样本需要什么约定</h2>
+<h3 id="section-2">容器与动作含义不是同一层</h3>
+<p>逻辑上，一帧包含图像、状态、动作、任务和时间信息。可选深度、力、奖励或控制来源必须在 schema 中声明，并由加载器明确消费。动作可能是关节位置、末端增量、速度或导航离散动作；同名 <code>action</code> 列并不保证坐标系、单位、控制周期和有效维度相同。</p>
+<p>例如把 30 Hz 视频与 10 Hz 控制记录放在同一目录，不会自动建立三帧图像对应一个动作的规则。需要时间戳匹配、插值或最近邻策略，并处理丢帧、重复帧和动作生效时刻。统计量也只能应用于相同语义与维度的特征。</p>
+<h3 id="section-3">VLA 和 VLN 都有 episode，但任务定义不同</h3>
+<p>操作 episode 通常串起一次执行中的图像、状态和动作。VLN 标注还需要场景或 scan、指令标识、起点位置与朝向、目标和参考路径或 viewpoint 序列；场景可能另外提供 GLB、navmesh、语义标注、连通图及 HDF5/TSV 特征。</p>
+<p>把 VLN 转换到统一机器人容器时，应保留 <code>scene_id</code>、<code>episode_id</code>、指令及路径语义，并让适配器定义模型究竟读图像、位姿还是预计算特征。只有格式统一而丢失起始朝向或动作坐标，会得到可加载但语义错误的数据。</p>
+<h2 id="section-4">LeRobot v3 为什么不能按文件名找轨迹</h2>
+<h3 id="section-5">元数据负责定位片段</h3>
+<p>原回答将 LeRobot 0.4 及以后的 v3 格式概括为共享分片，典型组织如下，名称是格式示例：</p>
+<pre><code class="language-text">meta/info.json
+meta/stats.json
+meta/tasks.parquet
+meta/episodes/chunk-000/file-000.parquet
+data/chunk-000/file-000.parquet
+videos/observation.images.front/chunk-000/file-000.mp4
+videos/observation.images.wrist/chunk-000/file-000.mp4</code></pre>
+<p><code>info.json</code> 描述版本、特征、帧率、机器人类型、计数和路径模板；<code>stats.json</code> 保存均值、标准差和极值等归一化信息；任务表将任务文本与 <code>task_index</code> 对应。episode 表负责数据文件、行范围、视频时间范围等定位关系。</p>
+<p>数据表可包含状态、动作、<code>timestamp</code>、<code>frame_index</code>、<code>episode_index</code>、<code>task_index</code>、全局 <code>index</code> 等列。一个物理数据文件或视频分片可以容纳多个 episode，所以 <code>file-000</code> 不是 episode 0。读取一个 episode，需要先查元数据边界，再分别切出表格行和相机视频时间段，并验证跨模态时间对应。</p>
+<h3 id="section-6">与 v2 的差别影响迁移代码</h3>
+<p>原讨论给出的 v2 典型布局是 <code>data/chunk-000/episode_000000.parquet</code>、按相机组织的 episode MP4，以及 <code>tasks.jsonl</code>、<code>episodes.jsonl</code>、<code>episodes_stats.jsonl</code>。依赖“一个 episode 一个文件”的旧脚本迁到 v3 时，不能只替换扩展名或目录名。</p>
+<p>迁移应检查任务索引、episode 起止、视频时间偏移、全局与局部帧索引、统计量生成范围。分片有助于存取效率，但不是对采样语义的更改；打乱训练 batch 也不能打乱历史窗口内部顺序。</p>
+<h2 id="section-7">判断转换成功的依据</h2>
+<h3 id="section-8">用一个完整 episode 检查加载器实际读取</h3>
+<p>先抽取一个包含多相机和非零视频偏移的 episode，按时间显示帧、状态和动作，验证起止与相机同步；再核对归一化前后单位和动作维度，最后检查训练窗口跨边界时是否被正确截断或填充。文件能打开，只完成了容器检查。</p>
+<p>原讨论引用 <a href="https://huggingface.co/docs/lerobot/lerobot-dataset-v3" rel="noreferrer">LeRobot v3 数据说明</a>和<a href="https://huggingface.co/docs/lerobot/porting_datasets_v3" rel="noreferrer">迁移指南</a>，并提及 OpenVLA、OpenPI 与 Habitat 的加载配置。这里保留其作为原讨论参考；没有执行数据迁移或证明任意数据集与任意模型直接兼容。</p></div></article></div></main><footer class="footer"><span>PDFstudent · Codex Knowledge Vault</span><span>脱敏发布 · 自动更新 · GitHub Pages</span></footer></div>
+
+</body>
+</html>
