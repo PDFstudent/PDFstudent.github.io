@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从迟到的性能讨论提炼测量范围、分配开销、进程统计和被撤回的日志归因。">
+  <meta property="og:title" content="定位程序占用高：怎样区分热路径、进程数量与日志假设 · PDFstudent 知识库">
+  <meta property="og:description" content="从迟到的性能讨论提炼测量范围、分配开销、进程统计和被撤回的日志归因。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pdfstudent.github.io">
+  <title>定位程序占用高：怎样区分热路径、进程数量与日志假设 · PDFstudent 知识库</title>
+  <link rel="stylesheet" href="/assets/site.css?v=f77c20b32b24">
+</head>
+<body>
+  <div class="shell"><header class="site-header">
+    <a href="/" class="brand" aria-label="返回首页"><span class="brand-mark">PS</span><span>PDFstudent · 知识库</span></a>
+    <nav class="nav" aria-label="主导航"><a href="/">首页</a><a href="/topics/">主题</a><a href="/about/">关于</a><span class="visibility-pill">公开笔记</span></nav>
+  </header><main class="page-main article-page"><a class="back" href="/">← 返回首页</a><div class="article-layout"><aside class="article-sidebar"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">先区别空闲、初始化与稳态负载</a><ol><li class="toc-level-3"><a href="#section-2">轮询频率不是 CPU 利用率</a></li><li class="toc-level-3"><a href="#section-3">分配和算法工作量需要分别优化</a></li></ol></li><li class="toc-level-2"><a href="#section-4">输入输出频率差为何不是直接的丢帧证据</a><ol><li class="toc-level-3"><a href="#section-5">单个忙线程与整机空闲可以同时成立</a></li></ol></li><li class="toc-level-2"><a href="#section-6">进程数量和内存统计怎样定义范围</a><ol><li class="toc-level-3"><a href="#section-7">ROS 节点、进程与线程不是一一对应</a></li></ol></li><li class="toc-level-2"><a href="#section-8">日志 I/O 假设为何需要撤回</a><ol><li class="toc-level-3"><a href="#section-9">文件打开失败时，不能继续说大量写盘已被证实</a></li></ol></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-engineering-index/">机器人工程交付与诊断</a><ol><li><a href="/entry/2026-10-29-eng-debug-ci/">日志时间线、版本确认与 CI 诊断</a></li><li><a href="/entry/2026-10-29-eng-build-deploy/">构建产物、完整部署与回滚</a></li><li><a href="/entry/2026-10-29-eng-linux-ops/">Linux 权限、软件包与桌面环境</a></li><li><a href="/entry/2026-10-29-ros-tf-frequency/">ROS 2 的 TF 频率与仿真时钟回跳</a></li><li><a href="/entry/2026-11-05-robot-visualization/">远程机器人可视化：连通、话题与画面为何要分层验收</a></li><li><a href="/entry/2026-11-09-visual-marker-geometry/">视觉标签制版：像素、检测尺寸、静区与安装孔</a></li><li><a href="/entry/2026-11-09-offline-model-loading/">离线模型已缓存，为什么 tokenizer 仍然访问网络</a></li><li><a href="/entry/2026-10-29-mixed-precision-inference/">混合精度与推理引擎：参数存储、算子计算和控制误差</a></li><li><a href="/entry/2026-10-30-conda-container-egl/">Conda 迁移到容器后：为什么 CUDA 可用而 EGL 渲染失败</a></li><li><a href="/entry/2026-11-03-runtime-assets/">容器安装、镜像快照与数据版本：运行环境究竟保存了什么</a></li><li><a href="/entry/2026-11-19-request-lifecycle/">导航请求为何被拒绝：类型、阶段与幂等日志</a></li><li><a href="/entry/2026-11-20-map-editor-event-loop/">地图编辑器卡住或空白：事件重入、缓存与保存边界</a></li><li><a href="/entry/2026-11-20-amr-software-acceptance/">AMR 软件怎样验收：从接口能力到故障恢复</a></li><li><a href="/entry/2026-11-26-robot-dataset-contracts/">机器人数据格式：LeRobot 分片与 VLN episode 怎样对应</a></li><li><a aria-current="page" href="/entry/2026-11-27-runtime-performance-evidence/">定位程序占用高：怎样区分热路径、进程数量与日志假设</a></li></ol></nav></aside><details class="mobile-article-nav"><summary>目录与专题导航</summary><div class="mobile-article-nav-content"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">先区别空闲、初始化与稳态负载</a><ol><li class="toc-level-3"><a href="#section-2">轮询频率不是 CPU 利用率</a></li><li class="toc-level-3"><a href="#section-3">分配和算法工作量需要分别优化</a></li></ol></li><li class="toc-level-2"><a href="#section-4">输入输出频率差为何不是直接的丢帧证据</a><ol><li class="toc-level-3"><a href="#section-5">单个忙线程与整机空闲可以同时成立</a></li></ol></li><li class="toc-level-2"><a href="#section-6">进程数量和内存统计怎样定义范围</a><ol><li class="toc-level-3"><a href="#section-7">ROS 节点、进程与线程不是一一对应</a></li></ol></li><li class="toc-level-2"><a href="#section-8">日志 I/O 假设为何需要撤回</a><ol><li class="toc-level-3"><a href="#section-9">文件打开失败时，不能继续说大量写盘已被证实</a></li></ol></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-engineering-index/">机器人工程交付与诊断</a><ol><li><a href="/entry/2026-10-29-eng-debug-ci/">日志时间线、版本确认与 CI 诊断</a></li><li><a href="/entry/2026-10-29-eng-build-deploy/">构建产物、完整部署与回滚</a></li><li><a href="/entry/2026-10-29-eng-linux-ops/">Linux 权限、软件包与桌面环境</a></li><li><a href="/entry/2026-10-29-ros-tf-frequency/">ROS 2 的 TF 频率与仿真时钟回跳</a></li><li><a href="/entry/2026-11-05-robot-visualization/">远程机器人可视化：连通、话题与画面为何要分层验收</a></li><li><a href="/entry/2026-11-09-visual-marker-geometry/">视觉标签制版：像素、检测尺寸、静区与安装孔</a></li><li><a href="/entry/2026-11-09-offline-model-loading/">离线模型已缓存，为什么 tokenizer 仍然访问网络</a></li><li><a href="/entry/2026-10-29-mixed-precision-inference/">混合精度与推理引擎：参数存储、算子计算和控制误差</a></li><li><a href="/entry/2026-10-30-conda-container-egl/">Conda 迁移到容器后：为什么 CUDA 可用而 EGL 渲染失败</a></li><li><a href="/entry/2026-11-03-runtime-assets/">容器安装、镜像快照与数据版本：运行环境究竟保存了什么</a></li><li><a href="/entry/2026-11-19-request-lifecycle/">导航请求为何被拒绝：类型、阶段与幂等日志</a></li><li><a href="/entry/2026-11-20-map-editor-event-loop/">地图编辑器卡住或空白：事件重入、缓存与保存边界</a></li><li><a href="/entry/2026-11-20-amr-software-acceptance/">AMR 软件怎样验收：从接口能力到故障恢复</a></li><li><a href="/entry/2026-11-26-robot-dataset-contracts/">机器人数据格式：LeRobot 分片与 VLN episode 怎样对应</a></li><li><a aria-current="page" href="/entry/2026-11-27-runtime-performance-evidence/">定位程序占用高：怎样区分热路径、进程数量与日志假设</a></li></ol></nav></div></details><article class="article-main"><header class="article-header"><p class="eyebrow">工程实践 · 2026-11-27</p><h1>定位程序占用高：怎样区分热路径、进程数量与日志假设</h1><p class="article-summary">从迟到的性能讨论提炼测量范围、分配开销、进程统计和被撤回的日志归因。</p><div class="tags"><span class="tag">技术机制</span><span class="tag">证据边界</span></div></header><div class="article-body"><p>定位程序在运行，机器仍有空闲核心，却有一个线程持续忙碌；另一个观察是进程很多、输出频率低。它们不能直接推出“线程太多”或“日志写盘拖慢”。本篇整理 10 月 12 日迟到的脱敏交接，按证据链拆开这些问题。公开整理日期为本轮，原讨论日期保留在私有映射；没有重新测量原系统。</p>
+<h2 id="section-1">先区别空闲、初始化与稳态负载</h2>
+<h3 id="section-2">轮询频率不是 CPU 利用率</h3>
+<p>空闲等待线程、首次地图构建峰值、稳定输入点云的处理负载属于不同阶段。轮询间隔 Δt 对应约 <code>1/Δt</code> 次检查，但每次做多少工作才决定开销；没有等待者的 notify_all，也不能直接解释成一次阻塞。</p>
+<p>点云匹配粗略工作量可按频率 f、点数 N、迭代数 I 理解为 <code>f×N×I</code> 次局部操作，还包括近邻搜索、平面拟合和残差矩阵。实际循环上界与配置名不一定一致，需读取真正热路径。范围、FOV、局部地图窗口和输入过滤约束的是不同集合；链接 OpenMP 不证明关键循环已并行。</p>
+<h3 id="section-3">分配和算法工作量需要分别优化</h3>
+<p>循环内反复释放容量再重建向量，可能让分配开销随 <code>N×I</code> 放大；clear 保留容量或 reserve 是候选优化，但线程所有权和对象生命周期仍要正确。降低分配、复制和唤醒通常不同于减少点数、体素精度或迭代次数，后者可能改变估计质量。</p>
+<p>并行处理可能降低单帧延迟却提高总 CPU 使用率；关闭发布前也需检查消费者。原交接没有给出可独立复现的基准，不给这些改动虚构收益百分比。</p>
+<h2 id="section-4">输入输出频率差为何不是直接的丢帧证据</h2>
+<h3 id="section-5">单个忙线程与整机空闲可以同时成立</h3>
+<p>输出频率小于输入，可能来自同步、发布策略、处理限速或队列行为，不足以断言 keep_last=1 每次都丢掉多少帧。热点线程单核接近满载时，其他核心仍可空闲；优化休眠线程的轮询，不一定改善稳态处理瓶颈。</p>
+<p>应同时测输入、开始处理、完成处理、输出时间以及队列和同步条件，再判断是算力、等待还是策略。仅看进程总 CPU 和两个话题频率，无法恢复全部时序。</p>
+<h2 id="section-6">进程数量和内存统计怎样定义范围</h2>
+<h3 id="section-7">ROS 节点、进程与线程不是一一对应</h3>
+<p>普通 launch Node 通常产生独立进程，多个组件则可装入同一容器；inactive 节点的进程仍可能存在，条件不满足的 launch 分支可能根本没有创建。参数文件数量不等于进程数。远端节点、已有桥接和外层 launch 也会影响统计边界，原讨论撤回了早期静态计数，本文不保留内部数量。</p>
+<p>daemon 重挂父进程后，只按 PPID 递归会漏计，可结合实际服务和 cgroup 范围检查。许多休眠进程未必比一个热线程更耗 CPU；多进程增加序列化等成本，也带来故障隔离，组件化则改变故障耦合。累加 RSS 会重复计算共享页，宜结合 PSS、私有页和 cgroup 指标解释内存，且各自统计范围不同。</p>
+<h2 id="section-8">日志 I/O 假设为何需要撤回</h2>
+<h3 id="section-9">文件打开失败时，不能继续说大量写盘已被证实</h3>
+<p>原讨论后来发现目标日志文件打开失败，使早先“该文件持续写盘导致热点”的归因失去依据。应先看实际文件描述符、write 调用及路径是否被执行，再考虑输出成本。<code>endl</code> 换行并 flush 流缓冲，不等同于 fsync 强制介质持久化。</p>
+<p>每条 B 字节、频率 f 时吞吐约 <code>B×f</code> 字节/秒；吞吐、调用延迟与 CPU 是不同测量。未观测到实际 I/O 前，不应给出日志占用多少 CPU 的猜测。保留被推翻的假设及推翻理由，比将最后一条猜测写成根因更有用。</p></div></article></div></main><footer class="footer"><span>PDFstudent · Codex Knowledge Vault</span><span>脱敏发布 · 自动更新 · GitHub Pages</span></footer></div>
+
+</body>
+</html>
