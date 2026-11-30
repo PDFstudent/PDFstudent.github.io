@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从 RViz 类型和 TF 链到日志事件时间，区分可见画面、离线重跑与确定性复现。">
+  <meta property="og:title" content="ROS 回放：显示正确、时间对应与复现边界 · PDFstudent 知识库">
+  <meta property="og:description" content="从 RViz 类型和 TF 链到日志事件时间，区分可见画面、离线重跑与确定性复现。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pdfstudent.github.io">
+  <title>ROS 回放：显示正确、时间对应与复现边界 · PDFstudent 知识库</title>
+  <link rel="stylesheet" href="/assets/site.css?v=f77c20b32b24">
+</head>
+<body>
+  <div class="shell"><header class="site-header">
+    <a href="/" class="brand" aria-label="返回首页"><span class="brand-mark">PS</span><span>PDFstudent · 知识库</span></a>
+    <nav class="nav" aria-label="主导航"><a href="/">首页</a><a href="/topics/">主题</a><a href="/about/">关于</a><span class="visibility-pill">公开笔记</span></nav>
+  </header><main class="page-main article-page"><a class="back" href="/">← 返回首页</a><div class="article-layout"><aside class="article-sidebar"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">从文件到画面逐层缩小范围</a><ol><li class="toc-level-3"><a href="#section-2">先确认消息，再确认显示与变换</a></li><li class="toc-level-3"><a href="#section-3">自身 frame 可见只验证局部显示路径</a></li></ol></li><li class="toc-level-2"><a href="#section-4">Costmap 与普通栅格为什么不能只改话题名</a><ol><li class="toc-level-3"><a href="#section-5">消息、类型支持和图形插件是三个接口</a></li></ol></li><li class="toc-level-2"><a href="#section-6">怎样把日志定位到触发它的帧</a><ol><li class="toc-level-3"><a href="#section-7">显示时钟不等于消息事件时间</a></li></ol></li><li class="toc-level-2"><a href="#section-8">点云和过滤框分别保留了什么</a><ol><li class="toc-level-3"><a href="#section-9">“原始”必须相对于处理阶段定义</a></li><li class="toc-level-3"><a href="#section-10">存储预算与诊断目标一起确定</a></li></ol></li><li class="toc-level-2"><a href="#section-11">显示原结果、重跑算法与确定性复现</a><ol><li class="toc-level-3"><a href="#section-12">同一份输入也可能产生不同运行状态</a></li></ol></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-slam-index/">SLAM 技术</a><ol><li><a href="/entry/2026-10-29-slam-pointcloud-diagnostics/">点云链路与高反光异常诊断</a></li><li><a href="/entry/2026-10-29-slam-mapping-keyframes/">Fast-LIO、关键帧与增量建图</a></li><li><a href="/entry/2026-10-29-slam-fast-livo-fusion/">FAST-LIVO 怎样用激光和图像共同修正 IMU 预测</a></li><li><a href="/entry/2026-10-29-slam-fast-livo-visual-map/">FAST-LIVO 的地图点和历史图像块怎样约束当前位姿</a></li><li><a href="/entry/2026-10-29-slam-relocalization-fusion/">全局重定位与反光地标校验</a></li><li><a href="/entry/2026-10-29-slam-visual-pose/">平面视觉标志姿态与双解消歧</a></li><li><a href="/entry/2026-11-04-cartographer-fastlio/">Cartographer 与 FAST-LIO：全局建图和局部里程计怎样比较</a></li><li><a href="/entry/2026-11-05-livo-frontend-contract/">FAST-LIVO2 接入现有导航：替换前端要守住哪些接口</a></li><li><a href="/entry/2026-11-05-lidar-time-contract/">点云时间契约：MID-360、Airy 与首末点基准</a></li><li><a href="/entry/2026-11-11-pcd-viewing/">PCD 地图怎么打开：坐标拼接、插件与强度颜色</a></li><li><a href="/entry/2026-11-27-semantic-map-layers/">语义分割到语义地图：几何、概率与导航图层怎样对齐</a></li><li><a aria-current="page" href="/entry/2026-11-30-ros-replay-evidence/">ROS 回放：显示正确、时间对应与复现边界</a></li><li><a href="/entry/2026-11-30-ros-recording-qos/">ROS 录包完整性：发现、类型支持与持久快照</a></li></ol></nav></aside><details class="mobile-article-nav"><summary>目录与专题导航</summary><div class="mobile-article-nav-content"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">从文件到画面逐层缩小范围</a><ol><li class="toc-level-3"><a href="#section-2">先确认消息，再确认显示与变换</a></li><li class="toc-level-3"><a href="#section-3">自身 frame 可见只验证局部显示路径</a></li></ol></li><li class="toc-level-2"><a href="#section-4">Costmap 与普通栅格为什么不能只改话题名</a><ol><li class="toc-level-3"><a href="#section-5">消息、类型支持和图形插件是三个接口</a></li></ol></li><li class="toc-level-2"><a href="#section-6">怎样把日志定位到触发它的帧</a><ol><li class="toc-level-3"><a href="#section-7">显示时钟不等于消息事件时间</a></li></ol></li><li class="toc-level-2"><a href="#section-8">点云和过滤框分别保留了什么</a><ol><li class="toc-level-3"><a href="#section-9">“原始”必须相对于处理阶段定义</a></li><li class="toc-level-3"><a href="#section-10">存储预算与诊断目标一起确定</a></li></ol></li><li class="toc-level-2"><a href="#section-11">显示原结果、重跑算法与确定性复现</a><ol><li class="toc-level-3"><a href="#section-12">同一份输入也可能产生不同运行状态</a></li></ol></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-slam-index/">SLAM 技术</a><ol><li><a href="/entry/2026-10-29-slam-pointcloud-diagnostics/">点云链路与高反光异常诊断</a></li><li><a href="/entry/2026-10-29-slam-mapping-keyframes/">Fast-LIO、关键帧与增量建图</a></li><li><a href="/entry/2026-10-29-slam-fast-livo-fusion/">FAST-LIVO 怎样用激光和图像共同修正 IMU 预测</a></li><li><a href="/entry/2026-10-29-slam-fast-livo-visual-map/">FAST-LIVO 的地图点和历史图像块怎样约束当前位姿</a></li><li><a href="/entry/2026-10-29-slam-relocalization-fusion/">全局重定位与反光地标校验</a></li><li><a href="/entry/2026-10-29-slam-visual-pose/">平面视觉标志姿态与双解消歧</a></li><li><a href="/entry/2026-11-04-cartographer-fastlio/">Cartographer 与 FAST-LIO：全局建图和局部里程计怎样比较</a></li><li><a href="/entry/2026-11-05-livo-frontend-contract/">FAST-LIVO2 接入现有导航：替换前端要守住哪些接口</a></li><li><a href="/entry/2026-11-05-lidar-time-contract/">点云时间契约：MID-360、Airy 与首末点基准</a></li><li><a href="/entry/2026-11-11-pcd-viewing/">PCD 地图怎么打开：坐标拼接、插件与强度颜色</a></li><li><a href="/entry/2026-11-27-semantic-map-layers/">语义分割到语义地图：几何、概率与导航图层怎样对齐</a></li><li><a aria-current="page" href="/entry/2026-11-30-ros-replay-evidence/">ROS 回放：显示正确、时间对应与复现边界</a></li><li><a href="/entry/2026-11-30-ros-recording-qos/">ROS 录包完整性：发现、类型支持与持久快照</a></li></ol></nav></div></details><article class="article-main"><header class="article-header"><p class="eyebrow">SLAM 与导航 · 2026-11-30</p><h1>ROS 回放：显示正确、时间对应与复现边界</h1><p class="article-summary">从 RViz 类型和 TF 链到日志事件时间，区分可见画面、离线重跑与确定性复现。</p><div class="tags"><span class="tag">接口约定</span><span class="tag">验证边界</span></div></header><div class="article-body"><p>MCAP 可读、播放器在运行、RViz 已订阅，仍可能什么也看不到；即使出现画面，也可能叠加在错误坐标。11 月 27 日与 30 日交接中的纠正说明：每个显示项要独立验收，同时检查共同依赖的时钟与 TF。本文基于脱敏技术交接，未重新运行现场工具或查看原截图。</p>
+<h2 id="section-1">从文件到画面逐层缩小范围</h2>
+<h3 id="section-2">先确认消息，再确认显示与变换</h3>
+<p>检查文件中的名称、类型和 Count；再查回放端是否真的发布、Display 是否接受该类型、QoS 是否匹配，以及消息 frame 到 Fixed Frame 在对应时刻是否连通。ROS 图中名称存在可能仅因 RViz 创建订阅，不能代替 Publisher count。在线配置可能依赖未录入的调试或派生话题，直接复用不能创造缺失数据。</p>
+<p>模拟时间需要播放器发布 <code>/clock</code>、消费者使用 <code>use_sim_time</code>。先启动消费者再解除暂停可减少错过 Volatile 事件，但仍需等待发现完成；预读缓存、播放速率和 QoS 不是同一个参数。循环播放造成时钟回跳，不能无条件用于有持续状态的估计器。</p>
+<h3 id="section-3">自身 frame 可见只验证局部显示路径</h3>
+<p>点云和过滤框都收到消息却不可见时，应检查回放 <code>/tf_static</code> 是否满足 TF Listener 的 durability，以及缓存中实际是否有变换。把 Fixed Frame 临时改成消息自身 frame 可隔离变换问题，不代表全局对齐修复。</p>
+<p>缺少坐标边不能凭空补恒等 TF：必须有两坐标系原点和轴向相同的依据。原交接撤回了把临时恒等变换当正确叠加的解释。Marker 的 <code>frame_locked</code> 与 <code>lifetime</code> 还分别影响跟随和显示存活；截图可见不证明所有时间都可见。</p>
+<h2 id="section-4">Costmap 与普通栅格为什么不能只改话题名</h2>
+<h3 id="section-5">消息、类型支持和图形插件是三个接口</h3>
+<p><code>nav2_msgs/msg/Costmap</code> 与 <code>nav_msgs/msg/OccupancyGrid</code> 不同。普通 Map Display 消费后者；能 echo 或录制前者不意味着已装对应显示插件。原回答一度建议使用当地安装中不存在的 Costmap Display，后续已纠正。</p>
+<p>确需转换时应明确代价值到占据值的映射，并保留尺寸、分辨率、原点、frame 与时间。不能直接把 uint8 数组强转成有符号占据数组，也不能把显示栅格当无损代价备份。已有匹配的 OccupancyGrid 就可直接显示，额外转换可能引入重复发布和不同值映射。</p>
+<h2 id="section-6">怎样把日志定位到触发它的帧</h2>
+<h3 id="section-7">显示时钟不等于消息事件时间</h3>
+<p>ROS 日志与 shell 输出有不同格式来源，<code>RCUTILS_CONSOLE_OUTPUT_FORMAT</code> 也可改变外观。无论看起来像 Epoch 秒还是日期，都应确认它是打印时间、模拟时间还是事件时间。</p>
+<p>可在事件日志记录 <code>frame_stamp_ns = sec × 10^9 + nanosec</code>，再结合话题、来源或可用序号关联。单个时间戳不必唯一。RViz Time 面板显示当前 ROS 时钟，不保证等于正在显示的消息 header：队列、延迟与历史保持都会造成差别。MCAP 记录时间、header 时间和日志打印时间应分别保留，确认原点和同步后才能换算墙上时间。</p>
+<h2 id="section-8">点云和过滤框分别保留了什么</h2>
+<h3 id="section-9">“原始”必须相对于处理阶段定义</h3>
+<p>导航点云可能已经运动补偿、本体过滤或地面过滤；算法输入的 PointCloud2 也可能已融合多个传感器，不等于底层原始数据包。MarkerArray 只是过滤区域的可视化几何，不是被删除的点集合。复现过滤需要输入、参数、时间与处理语义，仅有一个包围框不够。</p>
+<p>对同一时刻同一物理点，世界表达为 <code>p_W = R_WB(t) p_B + t_WB(t)</code>。若世界系输出额外体素下采样，两个数组便不再逐点无损对应。固定墙面在机器人移动后，其机体系坐标会变化；不能把“当前前方一米”的定义误写成同一堵墙始终 x=1。比较时要核对 frame、参考时刻和点选择，不能只按话题名字猜用途。</p>
+<h3 id="section-10">存储预算与诊断目标一起确定</h3>
+<p>PointCloud2 单帧载荷更稳妥的估计是 <code>row_step × height</code>，紧凑布局才近似 <code>N × point_step</code>。平均帧字节数 B、频率 f、时长 T 下，未压缩载荷约 <code>S = B f T</code>，再考虑序列化、容器与实测压缩率。PCL 类型名不能直接给出落盘每点字节数。降频和触发窗口会丢失某些时间尺度的证据，应围绕故障机制取舍。</p>
+<h2 id="section-11">显示原结果、重跑算法与确定性复现</h2>
+<h3 id="section-12">同一份输入也可能产生不同运行状态</h3>
+<p>显示已录输出属于场景回放；重跑 SLAM 得到新结果；确定性复现还需要初始化、同步、代码版本、参数、地图资产及数值和调度条件可控。二维地图不能替代三维匹配地图或描述子。原运行没有录下中间状态时，事后重生成不能说成已经观察到了原故障。</p>
+<p>可复用入口可以编排环境、隔离发现域、回放 QoS、消费者与播放器，结束时只清理自己创建的进程。它不能保证补齐缺失路径或状态。工具的历史启动回执也不能证明现在仍运行，更不能证明几何正确。结合<a href="https://pdfstudent.github.io/entry/2026-11-30-ros-recording-qos/" rel="noreferrer">录制完整性</a>逐环验收，才能把“文件能打开”推进为有边界的复现证据。</p></div></article></div></main><footer class="footer"><span>PDFstudent · Codex Knowledge Vault</span><span>脱敏发布 · 自动更新 · GitHub Pages</span></footer></div>
+
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从期望话题到实际落盘，区分 QoS 兼容、历史可见性和每包状态快照。">
+  <meta property="og:title" content="ROS 录包完整性：发现、类型支持与持久快照 · PDFstudent 知识库">
+  <meta property="og:description" content="从期望话题到实际落盘，区分 QoS 兼容、历史可见性和每包状态快照。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pdfstudent.github.io">
+  <title>ROS 录包完整性：发现、类型支持与持久快照 · PDFstudent 知识库</title>
+  <link rel="stylesheet" href="/assets/site.css?v=f77c20b32b24">
+</head>
+<body>
+  <div class="shell"><header class="site-header">
+    <a href="/" class="brand" aria-label="返回首页"><span class="brand-mark">PS</span><span>PDFstudent · 知识库</span></a>
+    <nav class="nav" aria-label="主导航"><a href="/">首页</a><a href="/topics/">主题</a><a href="/about/">关于</a><span class="visibility-pill">公开笔记</span></nav>
+  </header><main class="page-main article-page"><a class="back" href="/">← 返回首页</a><div class="article-layout"><aside class="article-sidebar"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">从期望集合走到实际消息</a><ol><li class="toc-level-3"><a href="#section-2">清单、运行图和文件分别回答不同问题</a></li><li class="toc-level-3"><a href="#section-3">多来源录制应保留来源语义</a></li></ol></li><li class="toc-level-2"><a href="#section-4">发现了类型字符串，为何仍无法订阅</a><ol><li class="toc-level-3"><a href="#section-5">已安装、已 source 和服务已继承是三个条件</a></li></ol></li><li class="toc-level-2"><a href="#section-6">QoS 兼容与满足录制目标不是一回事</a><ol><li class="toc-level-3"><a href="#section-7">请求和提供可以不同</a></li><li class="toc-level-3"><a href="#section-8">DDS 历史缓存不等于每个新包的状态缓存</a></li></ol></li><li class="toc-level-2"><a href="#section-9">用发布语义定义完整性</a><ol><li class="toc-level-3"><a href="#section-10">连续流、状态与事件的判据不同</a></li><li class="toc-level-3"><a href="#section-11">结论：逐环验证，不用总数量替代证据</a></li></ol></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-slam-index/">SLAM 技术</a><ol><li><a href="/entry/2026-10-29-slam-pointcloud-diagnostics/">点云链路与高反光异常诊断</a></li><li><a href="/entry/2026-10-29-slam-mapping-keyframes/">Fast-LIO、关键帧与增量建图</a></li><li><a href="/entry/2026-10-29-slam-fast-livo-fusion/">FAST-LIVO 怎样用激光和图像共同修正 IMU 预测</a></li><li><a href="/entry/2026-10-29-slam-fast-livo-visual-map/">FAST-LIVO 的地图点和历史图像块怎样约束当前位姿</a></li><li><a href="/entry/2026-10-29-slam-relocalization-fusion/">全局重定位与反光地标校验</a></li><li><a href="/entry/2026-10-29-slam-visual-pose/">平面视觉标志姿态与双解消歧</a></li><li><a href="/entry/2026-11-04-cartographer-fastlio/">Cartographer 与 FAST-LIO：全局建图和局部里程计怎样比较</a></li><li><a href="/entry/2026-11-05-livo-frontend-contract/">FAST-LIVO2 接入现有导航：替换前端要守住哪些接口</a></li><li><a href="/entry/2026-11-05-lidar-time-contract/">点云时间契约：MID-360、Airy 与首末点基准</a></li><li><a href="/entry/2026-11-11-pcd-viewing/">PCD 地图怎么打开：坐标拼接、插件与强度颜色</a></li><li><a href="/entry/2026-11-27-semantic-map-layers/">语义分割到语义地图：几何、概率与导航图层怎样对齐</a></li><li><a href="/entry/2026-11-30-ros-replay-evidence/">ROS 回放：显示正确、时间对应与复现边界</a></li><li><a aria-current="page" href="/entry/2026-11-30-ros-recording-qos/">ROS 录包完整性：发现、类型支持与持久快照</a></li></ol></nav></aside><details class="mobile-article-nav"><summary>目录与专题导航</summary><div class="mobile-article-nav-content"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">从期望集合走到实际消息</a><ol><li class="toc-level-3"><a href="#section-2">清单、运行图和文件分别回答不同问题</a></li><li class="toc-level-3"><a href="#section-3">多来源录制应保留来源语义</a></li></ol></li><li class="toc-level-2"><a href="#section-4">发现了类型字符串，为何仍无法订阅</a><ol><li class="toc-level-3"><a href="#section-5">已安装、已 source 和服务已继承是三个条件</a></li></ol></li><li class="toc-level-2"><a href="#section-6">QoS 兼容与满足录制目标不是一回事</a><ol><li class="toc-level-3"><a href="#section-7">请求和提供可以不同</a></li><li class="toc-level-3"><a href="#section-8">DDS 历史缓存不等于每个新包的状态缓存</a></li></ol></li><li class="toc-level-2"><a href="#section-9">用发布语义定义完整性</a><ol><li class="toc-level-3"><a href="#section-10">连续流、状态与事件的判据不同</a></li><li class="toc-level-3"><a href="#section-11">结论：逐环验证，不用总数量替代证据</a></li></ol></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-slam-index/">SLAM 技术</a><ol><li><a href="/entry/2026-10-29-slam-pointcloud-diagnostics/">点云链路与高反光异常诊断</a></li><li><a href="/entry/2026-10-29-slam-mapping-keyframes/">Fast-LIO、关键帧与增量建图</a></li><li><a href="/entry/2026-10-29-slam-fast-livo-fusion/">FAST-LIVO 怎样用激光和图像共同修正 IMU 预测</a></li><li><a href="/entry/2026-10-29-slam-fast-livo-visual-map/">FAST-LIVO 的地图点和历史图像块怎样约束当前位姿</a></li><li><a href="/entry/2026-10-29-slam-relocalization-fusion/">全局重定位与反光地标校验</a></li><li><a href="/entry/2026-10-29-slam-visual-pose/">平面视觉标志姿态与双解消歧</a></li><li><a href="/entry/2026-11-04-cartographer-fastlio/">Cartographer 与 FAST-LIO：全局建图和局部里程计怎样比较</a></li><li><a href="/entry/2026-11-05-livo-frontend-contract/">FAST-LIVO2 接入现有导航：替换前端要守住哪些接口</a></li><li><a href="/entry/2026-11-05-lidar-time-contract/">点云时间契约：MID-360、Airy 与首末点基准</a></li><li><a href="/entry/2026-11-11-pcd-viewing/">PCD 地图怎么打开：坐标拼接、插件与强度颜色</a></li><li><a href="/entry/2026-11-27-semantic-map-layers/">语义分割到语义地图：几何、概率与导航图层怎样对齐</a></li><li><a href="/entry/2026-11-30-ros-replay-evidence/">ROS 回放：显示正确、时间对应与复现边界</a></li><li><a aria-current="page" href="/entry/2026-11-30-ros-recording-qos/">ROS 录包完整性：发现、类型支持与持久快照</a></li></ol></nav></div></details><article class="article-main"><header class="article-header"><p class="eyebrow">SLAM 与导航 · 2026-11-30</p><h1>ROS 录包完整性：发现、类型支持与持久快照</h1><p class="article-summary">从期望话题到实际落盘，区分 QoS 兼容、历史可见性和每包状态快照。</p><div class="tags"><span class="tag">接口约定</span><span class="tag">验证边界</span></div></header><div class="article-body"><p>录制清单列出了某个话题，MCAP 中却没有它，不能立即判定录制器丢包。11 月 27 日与 30 日交接把这个问题拆成发现、发布、类型、QoS 和文件写入多个阶段。本文依据采集端已脱敏的逐回合技术交接整理；发布端未直接取得这些原任务，也未重读现场录包或服务配置。</p>
+<h2 id="section-1">从期望集合走到实际消息</h2>
+<h3 id="section-2">清单、运行图和文件分别回答不同问题</h3>
+<p>设 C 为配置选择集合，V 为录制器可见端点，C∩V 只是候选集合。真正写入还要求存在消息、typesupport 可加载、QoS 可匹配、缓存与 writer 正常。首次统计遗漏某个文档章节时，应修正基线集合；不能拿旧条目数判断后来的包是否完整。</p>
+<p><code>ros2 bag info &lt;bag&gt;</code> 查看文件内容；<code>ros2 topic list -t</code> 查看当前图。图上出现名称可能只是消费者已订阅，需用 <code>ros2 topic info &lt;topic&gt; --verbose</code> 查发布端和 QoS，再用 <code>ros2 topic echo &lt;topic&gt; --once</code> 检查接收。文件 Count 是消息条数，既不是点云点数，也不是 TFMessage 内变换数量。</p>
+<p>DDS Domain 不是单台机器的边界。网络发现、网卡、桥接方向和类型兼容共同决定 V；同域不保证跨发行版的服务、Action 和图元数据都兼容。改变 Domain 也不会自动解决命令源冲突。录制数据面可见与触发、状态回报的控制面可达应分别验收，不能把一次数据面迁移当作整套系统已通。</p>
+<h3 id="section-3">多来源录制应保留来源语义</h3>
+<p>原始发布与桥接副本可能带相同 header 时间，却有不同接收时间。给每个目标指定权威来源，或者用分离输出名称保留桥接前后数据，比未经验证地合并更清楚。<code>header.stamp + payload hash</code> 不是普适主键：时间不必唯一、消息可能没有 Header，hash 和缓存也有成本。MCAP 格式本身不等于无法记录来源，具体限制取决于 writer。</p>
+<h2 id="section-4">发现了类型字符串，为何仍无法订阅</h2>
+<h3 id="section-5">已安装、已 source 和服务已继承是三个条件</h3>
+<p>DDS 不会自动安装 ROS 接口包。原讨论曾先建议补装依赖，后来报告现有 overlay 未加载才是该次类型解析问题；应保留这一修正，不能继续断言缺包。</p>
+<p>可在真实服务环境检查 <code>ros2 pkg prefix nav2_msgs</code> 与 <code>ros2 interface show nav2_msgs/msg/Costmap</code>，再验证应用实际使用的 C++ 或 Python typesupport。交互终端 source 成功不会改变已有服务进程；启动入口应继承正确前缀，后加载的 overlay 也可能改变解析优先级。仅凭 source 返回成功还不足以证明消息可反序列化，不应跨发行版直接复制动态库。</p>
+<h2 id="section-6">QoS 兼容与满足录制目标不是一回事</h2>
+<h3 id="section-7">请求和提供可以不同</h3>
+<p>以下表格只概括本次讨论的两个策略维度，不包含全部匹配条件：</p>
+<div class="table-scroll" role="region" aria-label="对照表" tabindex="0"><table><thead><tr><th scope="col">发布端提供</th><th scope="col">订阅端请求</th><th scope="col">该维度能否匹配</th></tr></thead><tbody><tr><td>Reliable</td><td>Reliable 或 Best Effort</td><td>可以</td></tr><tr><td>Best Effort</td><td>Reliable</td><td>不可以</td></tr><tr><td>Transient Local</td><td>Transient Local 或 Volatile</td><td>可以</td></tr><tr><td>Volatile</td><td>Transient Local</td><td>不可以</td></tr></tbody></table></div>
+<p>Reliability 关注传输确认与重传，durability 关注晚加入时的历史可见性。Reliable 不保证磁盘、处理队列永不丢；Transient Local 还受 writer 存活、history、depth 和资源限制，不是无限历史库。depth 不必两端相等，但会影响保留容量。同名话题有多个发布者时应逐端点检查。</p>
+<p>配置文件增加 durability 字段，也不代表程序解析并传入 QoS 构造器。要追踪解析、默认值和实际端点；持续数据被 Volatile 订阅者录到，只证明新样本可达，不能证明启动前快照可取。原交接明确修正了“仅由缺项就能确定订阅 QoS”的过强推断。</p>
+<h3 id="section-8">DDS 历史缓存不等于每个新包的状态缓存</h3>
+<p>常驻订阅建立时收到地图，随后消息被时间窗口缓存淘汰；几分钟后开始新包，并不会自动要求 DDS 再发一次。可评估重建订阅、生产者重新发布或独立状态缓存注入。对于静态 TF，多个 writer 与一条消息多条变换都要考虑，不能仅保留整个话题的最后一条消息。</p>
+<p>验收应在系统稳定、没有人为更新状态时启动新包，检查必要快照是否存在。注入时保留原始时间和来源，不能伪装成窗口内新事件。录制订阅 QoS、文件保存的 QoS 元数据、回放发布 QoS 是三环；payload 已写入仍可能因回放默认值导致消费者收不到。</p>
+<h2 id="section-9">用发布语义定义完整性</h2>
+<h3 id="section-10">连续流、状态与事件的判据不同</h3>
+<p>连续流检查频率、首末覆盖和最大空洞；生命周期相关流先确认 active；持久状态检查快照；事件只有发生时才应有消息；关闭功能或无生产者时不能要求固定 Count。Action 目标也不必额外发布到调试 Topic。</p>
+<p>运动窗口没有 <code>/plan</code>，可能是规划早于窗口且发布为 Volatile，但这仍需日志证据，不能由缺项反推准确生成时间。订阅端独自改成 Transient Local 不能让 Volatile 发布者补历史。地图和路径同样稀疏发布，也可能因保留策略不同而有不同晚订阅结果。</p>
+<p>窗口长 T 内 N 条消息可用 N/T 作粗略平均；按同话题首末消息间隔，则用 <code>(N−1)/(t_last−t_first)</code>。口径不同不能直接比较，平均值也遮盖突发积压。消息可解码、内容有效和覆盖全窗口必须分别报告。</p>
+<h3 id="section-11">结论：逐环验证，不用总数量替代证据</h3>
+<p>新类型成功写入只证明该链路在某时刻工作过；稀疏 Marker 若 lifetime 有限，也不能凭一帧证明全程可见。录制通过后还要检查<a href="https://pdfstudent.github.io/entry/2026-11-30-ros-replay-evidence/" rel="noreferrer">回放显示与事件时间</a>。本轮没有执行原始录制命令，所有现场改善均为交接中的历史报告。</p></div></article></div></main><footer class="footer"><span>PDFstudent · Codex Knowledge Vault</span><span>脱敏发布 · 自动更新 · GitHub Pages</span></footer></div>
+
+</body>
+</html>
