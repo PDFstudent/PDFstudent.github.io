@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从贴码的部署限制出发，推导双目精度、工站坐标、局部跟踪和按需学习的边界。">
+  <meta property="og:title" content="无标记工站定位：双目、几何语义与近场可观测性 · PDFstudent 知识库">
+  <meta property="og:description" content="从贴码的部署限制出发，推导双目精度、工站坐标、局部跟踪和按需学习的边界。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pdfstudent.github.io">
+  <title>无标记工站定位：双目、几何语义与近场可观测性 · PDFstudent 知识库</title>
+  <link rel="stylesheet" href="/assets/site.css?v=f77c20b32b24">
+</head>
+<body>
+  <div class="shell"><header class="site-header">
+    <a href="/" class="brand" aria-label="返回首页"><span class="brand-mark">PS</span><span>PDFstudent · 知识库</span></a>
+    <nav class="nav" aria-label="主导航"><a href="/">首页</a><a href="/topics/">主题</a><a href="/about/">关于</a><span class="visibility-pill">公开笔记</span></nav>
+  </header><main class="page-main article-page"><a class="back" href="/">← 返回首页</a><div class="article-layout"><aside class="article-sidebar"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">去掉二维码后，机器人应当对齐什么</a><ol><li class="toc-level-3"><a href="#section-2">分工建立在刚性和视野条件上</a></li></ol></li><li class="toc-level-2"><a href="#section-3">双目精度为什么随距离快速下降</a><ol><li class="toc-level-3"><a href="#section-4">视差误差怎样转成距离误差</a></li><li class="toc-level-3"><a href="#section-5">精度指标应覆盖错认，而非只有均值</a></li></ol></li><li class="toc-level-2"><a href="#section-6">深度没有语义，怎样知道哪里是横梁</a><ol><li class="toc-level-3"><a href="#section-7">模板配准后赋义，与图像识别后配准</a></li><li class="toc-level-3"><a href="#section-8">工站类型共用模板，实例仍可能需要修正</a></li></ol></li><li class="toc-level-2"><a href="#section-9">靠得很近，只看见局部怎么办</a><ol><li class="toc-level-3"><a href="#section-10">离散身份与连续位姿一起维护</a></li><li class="toc-level-3"><a href="#section-11">操作目标可以有自己的局部坐标</a></li></ol></li><li class="toc-level-2"><a href="#section-12">是否必须训练感知与深度网络</a><ol><li class="toc-level-3"><a href="#section-13">先定位瓶颈，再改变一个模块</a></li></ol></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-slam-index/">SLAM 技术</a><ol><li><a href="/entry/2026-10-29-slam-pointcloud-diagnostics/">点云链路与高反光异常诊断</a></li><li><a href="/entry/2026-10-29-slam-mapping-keyframes/">Fast-LIO、关键帧与增量建图</a></li><li><a href="/entry/2026-10-29-slam-fast-livo-fusion/">FAST-LIVO 怎样用激光和图像共同修正 IMU 预测</a></li><li><a href="/entry/2026-10-29-slam-fast-livo-visual-map/">FAST-LIVO 的地图点和历史图像块怎样约束当前位姿</a></li><li><a href="/entry/2026-10-29-slam-relocalization-fusion/">全局重定位与反光地标校验</a></li><li><a href="/entry/2026-10-29-slam-visual-pose/">平面视觉标志姿态与双解消歧</a></li><li><a href="/entry/2026-11-04-cartographer-fastlio/">Cartographer 与 FAST-LIO：全局建图和局部里程计怎样比较</a></li><li><a href="/entry/2026-11-05-livo-frontend-contract/">FAST-LIVO2 接入现有导航：替换前端要守住哪些接口</a></li><li><a href="/entry/2026-11-05-lidar-time-contract/">点云时间契约：MID-360、Airy 与首末点基准</a></li><li><a href="/entry/2026-11-11-pcd-viewing/">PCD 地图怎么打开：坐标拼接、插件与强度颜色</a></li><li><a href="/entry/2026-11-27-semantic-map-layers/">语义分割到语义地图：几何、概率与导航图层怎样对齐</a></li><li><a href="/entry/2026-11-30-ros-replay-evidence/">ROS 回放：显示正确、时间对应与复现边界</a></li><li><a href="/entry/2026-11-30-ros-recording-qos/">ROS 录包完整性：发现、类型支持与持久快照</a></li><li><a href="/entry/2026-12-03-stereo-object-pose/">双目瓶子位姿：怎样分离深度、分割与配准误差</a></li><li><a href="/entry/2026-12-03-navigation-map-representations/">从 PCD 到占据、高程和 ESDF：地图转换丢掉了什么</a></li><li><a aria-current="page" href="/entry/2026-12-03-markerless-station/">无标记工站定位：双目、几何语义与近场可观测性</a></li></ol></nav></aside><details class="mobile-article-nav"><summary>目录与专题导航</summary><div class="mobile-article-nav-content"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">去掉二维码后，机器人应当对齐什么</a><ol><li class="toc-level-3"><a href="#section-2">分工建立在刚性和视野条件上</a></li></ol></li><li class="toc-level-2"><a href="#section-3">双目精度为什么随距离快速下降</a><ol><li class="toc-level-3"><a href="#section-4">视差误差怎样转成距离误差</a></li><li class="toc-level-3"><a href="#section-5">精度指标应覆盖错认，而非只有均值</a></li></ol></li><li class="toc-level-2"><a href="#section-6">深度没有语义，怎样知道哪里是横梁</a><ol><li class="toc-level-3"><a href="#section-7">模板配准后赋义，与图像识别后配准</a></li><li class="toc-level-3"><a href="#section-8">工站类型共用模板，实例仍可能需要修正</a></li></ol></li><li class="toc-level-2"><a href="#section-9">靠得很近，只看见局部怎么办</a><ol><li class="toc-level-3"><a href="#section-10">离散身份与连续位姿一起维护</a></li><li class="toc-level-3"><a href="#section-11">操作目标可以有自己的局部坐标</a></li></ol></li><li class="toc-level-2"><a href="#section-12">是否必须训练感知与深度网络</a><ol><li class="toc-level-3"><a href="#section-13">先定位瓶颈，再改变一个模块</a></li></ol></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-slam-index/">SLAM 技术</a><ol><li><a href="/entry/2026-10-29-slam-pointcloud-diagnostics/">点云链路与高反光异常诊断</a></li><li><a href="/entry/2026-10-29-slam-mapping-keyframes/">Fast-LIO、关键帧与增量建图</a></li><li><a href="/entry/2026-10-29-slam-fast-livo-fusion/">FAST-LIVO 怎样用激光和图像共同修正 IMU 预测</a></li><li><a href="/entry/2026-10-29-slam-fast-livo-visual-map/">FAST-LIVO 的地图点和历史图像块怎样约束当前位姿</a></li><li><a href="/entry/2026-10-29-slam-relocalization-fusion/">全局重定位与反光地标校验</a></li><li><a href="/entry/2026-10-29-slam-visual-pose/">平面视觉标志姿态与双解消歧</a></li><li><a href="/entry/2026-11-04-cartographer-fastlio/">Cartographer 与 FAST-LIO：全局建图和局部里程计怎样比较</a></li><li><a href="/entry/2026-11-05-livo-frontend-contract/">FAST-LIVO2 接入现有导航：替换前端要守住哪些接口</a></li><li><a href="/entry/2026-11-05-lidar-time-contract/">点云时间契约：MID-360、Airy 与首末点基准</a></li><li><a href="/entry/2026-11-11-pcd-viewing/">PCD 地图怎么打开：坐标拼接、插件与强度颜色</a></li><li><a href="/entry/2026-11-27-semantic-map-layers/">语义分割到语义地图：几何、概率与导航图层怎样对齐</a></li><li><a href="/entry/2026-11-30-ros-replay-evidence/">ROS 回放：显示正确、时间对应与复现边界</a></li><li><a href="/entry/2026-11-30-ros-recording-qos/">ROS 录包完整性：发现、类型支持与持久快照</a></li><li><a href="/entry/2026-12-03-stereo-object-pose/">双目瓶子位姿：怎样分离深度、分割与配准误差</a></li><li><a href="/entry/2026-12-03-navigation-map-representations/">从 PCD 到占据、高程和 ESDF：地图转换丢掉了什么</a></li><li><a aria-current="page" href="/entry/2026-12-03-markerless-station/">无标记工站定位：双目、几何语义与近场可观测性</a></li></ol></nav></div></details><article class="article-main"><header class="article-header"><p class="eyebrow">SLAM 与定位 · 2026-12-03</p><h1>无标记工站定位：双目、几何语义与近场可观测性</h1><p class="article-summary">从贴码的部署限制出发，推导双目精度、工站坐标、局部跟踪和按需学习的边界。</p><div class="tags"><span class="tag">技术机制</span><span class="tag">证据边界</span><span class="tag">验证</span></div></header><div class="article-body"><h2 id="section-1">去掉二维码后，机器人应当对齐什么</h2>
+<p>原讨论关注贴码工站的逐站配置、暗光和固定操作点限制。可复用的设计是：全局导航把机器人送到搜索区域，现场传感器估计工站相对位姿，最终操作以实际目标的局部坐标闭环。大地图定位准确也不保证移动后的货架位置准确；反之，底盘不必先达到最终插接精度，才允许腕部观察和接触控制发挥作用。</p>
+<p>本文为 12 月 3 日的架构讨论，没有工站定位实测。原问答给出的全局约 5–10 cm、工站约 5–20 mm、末端约 2–5 mm 是精度预算示例，不是设备保证。补光、视野、校准和机器人运动约束均需由实际评测确定。</p>
+<h3 id="section-2">分工建立在刚性和视野条件上</h3>
+<p>上部双目可观察立柱、横梁、箱沿与格口；较低位置的 RGB-D 可观察支腿、底梁和前沿。两者即使看不到同一表面，也可通过已知外参和刚性模型共同约束一个工站位姿。若下部与上部有弹性变形或可动连接，单一刚体假设就需修正。</p>
+<p>只有一块无特征平面时，法向距离和法向方向可受约束，平面内平移及绕法向旋转仍可能退化。不能因为 ICP 残差很小就宣称六自由度全部精确。全局位置先验可以约束候选，却不是新增的独立视觉证据。</p>
+<h2 id="section-3">双目精度为什么随距离快速下降</h2>
+<h3 id="section-4">视差误差怎样转成距离误差</h3>
+<p>校正后的针孔双目近似 <code>Z=fB/d</code>，Z 为深度，f 为像素焦距，B 为基线，d 为视差。对视差作一阶传播：</p>
+<pre><code class="language-text">σ_Z ≈ Z² σ_d / (f B)</code></pre>
+<p>例取 B=0.10 m、f=600 px、σ_d=0.2 px，1、2、3 m 处约为 3.3、13.3、30 mm。这只估计视差随机误差，未包含同步、外参漂移、畸变、弱纹理和反光误匹配。多帧平面/线拟合可减少部分随机噪声，不能自动消除共同标定偏差。</p>
+<p>原讨论提出在约 0.6–1.5 m 范围评估，使用受控曝光与机器人补光，并通过小范围安全换视角补充约束。NIR 或散斑必须先确认相机红外响应和滤镜；滚动快门及运动模糊也不能靠深度网络自动纠正。这些是待验证条件，不能据公式宣布毫米级定位已经完成。</p>
+<h3 id="section-5">精度指标应覆盖错认，而非只有均值</h3>
+<p>原预算举例为法向 P95 约 10 mm、横向 10–20 mm、偏航 0.3–0.5°，均未实测。应同时评价 P95/P99、拒识、错误成功、时间稳定性及不同距离光照遮挡。高置信度对齐到相邻格口比小幅随机抖动更危险，平均位置误差不足以描述这种离散错配。</p>
+<h2 id="section-6">深度没有语义，怎样知道哪里是横梁</h2>
+<h3 id="section-7">模板配准后赋义，与图像识别后配准</h3>
+<p>任务给定工站类型与大致区域时，可先加载有部件标签的 CAD，再从深度提取线、平面、角点候选，做尺寸与拓扑匹配。借重力方向，细长竖直结构可能是立柱；与其连接、尺寸和高度相符的水平线可能是横梁。这些仅是候选，不是单条线的可靠语义分类。整体模型配准后，把标签投影到观测，才得到“此处对应哪一部件”。</p>
+<p>另一路是图像分割或关键点模型先给稳定结构 mask，再用双目深度恢复三维点和几何约束。网络输出 mask 不直接保证位姿正确；后端仍应检查重投影、尺寸、残差、可见性及跨帧一致性。两条路线可组合，不必一开始训练同时覆盖所有工站部件的大模型。</p>
+<h3 id="section-8">工站类型共用模板，实例仍可能需要修正</h3>
+<p>货架可用立柱/横梁，料箱可用箱沿/把手，料车可用稳定框架，站板可用边界/孔位。模板至少描述稳定区域、排除区域、对称性、任务坐标、允许自由度和质量门控；货物、人员或可动盖板不能无条件当定位锚点。轮子等可转部件也不能当作永远固定的车架方向。</p>
+<p>同类型共用建模能减少逐站工作，但没有取消相机内外参、手眼和时间标定。制造与装配差异较大时，实例扫描修正仍有必要。二维地面约束只在真实结构符合时才可降低自由度，不能为方便强迫料箱始终水平。</p>
+<h2 id="section-9">靠得很近，只看见局部怎么办</h2>
+<h3 id="section-10">离散身份与连续位姿一起维护</h3>
+<p>远处先识别实例和格口，接近时结合里程计、图像/深度与滑窗连续跟踪，近处只用可见局部结构修正。模板中的局部子模型需有到工站根坐标的变换、预期可见区及退化说明；渲染或裁剪当前可见表面再配准，可避免把遮挡货物和视野外结构硬拉入 ICP。</p>
+<p>周期货架可能出现多个低残差位姿。保留格口 ID 和多个假设，利用先前真实身份观测与非重复锚点消歧；不能只取最小残差，也不能让一个错误先验被连续滤波锁死。若只剩对称箱沿或单平面，应报告不可观测方向并主动换视角，而不是输出虚假的全六维置信度。</p>
+<h3 id="section-11">操作目标可以有自己的局部坐标</h3>
+<p>远场货架根坐标适合导航，近场箱沿、孔位或把手坐标更适合最后对位；结构变形时两者尤其不能完全等价。保持工站—格口—目标的层次关系，并在质量不足时暂停或重观察。扩大视场能帮助身份保持，但可能降低同分辨率下的局部像素精度，应结合距离和任务误差预算选择。</p>
+<h2 id="section-12">是否必须训练感知与深度网络</h2>
+<h3 id="section-13">先定位瓶颈，再改变一个模块</h3>
+<p>原讨论建议以校正、SGM/SGBM 或厂商深度、左右一致性与置信度过滤、CAD几何和多帧跟踪建立基线。若任务已知类型和区域，就不需要先完成开放世界分类。若货物严重干扰稳定结构，训练分割或关键点前端可能比重训深度更直接。</p>
+<p>暗到没有信号、几何对称、不同步或外参漂移属于测量与可观测性问题；网络平滑出的深度未必是真实表面。预训练模型可作对照，明确领域误差后才讨论微调，不能把“无需训练”或“端到端一定更差”当普遍定理。</p>
+<p>结论是以类型模板降低重复配置、以几何与时间保证位姿含义、以质量门控暴露不确定性。针对单物体的分模块验证见<a href="https://pdfstudent.github.io/entry/2026-12-03-stereo-object-pose/" rel="noreferrer">瓶子位姿实验设计</a>，不应把该设计写成已部署工站方案。</p></div></article></div></main><footer class="footer"><span>PDFstudent · Codex Knowledge Vault</span><span>脱敏发布 · 自动更新 · GitHub Pages</span></footer></div>
+
+</body>
+</html>
