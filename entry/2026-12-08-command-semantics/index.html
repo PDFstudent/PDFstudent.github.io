@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="区分物理速度与摇杆轴值，解释死区逆映射、命令生命周期和迈步诊断中的反证。">
+  <meta property="og:title" content="模型给出速度，机器人为何只倾斜：命令语义、仲裁与证据 · PDFstudent 知识库">
+  <meta property="og:description" content="区分物理速度与摇杆轴值，解释死区逆映射、命令生命周期和迈步诊断中的反证。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pdfstudent.github.io">
+  <title>模型给出速度，机器人为何只倾斜：命令语义、仲裁与证据 · PDFstudent 知识库</title>
+  <link rel="stylesheet" href="/assets/site.css?v=f77c20b32b24">
+</head>
+<body>
+  <div class="shell"><header class="site-header">
+    <a href="/" class="brand" aria-label="返回首页"><span class="brand-mark">PS</span><span>PDFstudent · 知识库</span></a>
+    <nav class="nav" aria-label="主导航"><a href="/">首页</a><a href="/topics/">主题</a><a href="/about/">关于</a><span class="visibility-pill">公开笔记</span></nav>
+  </header><main class="page-main article-page"><a class="back" href="/">← 返回首页</a><div class="article-layout"><aside class="article-sidebar"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">问题：推理与命令都正常，是否就证明闭环能走</a><ol><li class="toc-level-3"><a href="#section-2">同一个模型可以复用，不代表执行接口可以原样复用</a></li></ol></li><li class="toc-level-2"><a href="#section-3">物理速度为什么不能直接填进归一化摇杆</a><ol><li class="toc-level-3"><a href="#section-4">死区与比例变换会连续改变含义</a></li><li class="toc-level-3"><a href="#section-5">独立物理速度入口与统一仲裁</a></li></ol></li><li class="toc-level-2"><a href="#section-6">请求被接受，到最终执行，中间还有哪些状态</a><ol><li class="toc-level-3"><a href="#section-7">租约、授权窗口和过期条件分开描述</a></li><li class="toc-level-3"><a href="#section-8">重启不能把旧命令变成新请求</a></li></ol></li><li class="toc-level-2"><a href="#section-9">“只倾斜不迈步”如何避免过早归因</a><ol><li class="toc-level-3"><a href="#section-10">输入证据、姿态响应和行走结果不是一回事</a></li><li class="toc-level-3"><a href="#section-11">把干预与原模型行为分别保存</a></li></ol></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-robot-control-index/">人形机器人动力学与全身控制</a><ol><li><a href="/entry/2026-10-29-model-mpc-wbc/">人形机器人 MPC 与 WBC</a></li><li><a href="/entry/2026-10-29-sonic-supermimic/">SONIC 与 SuperMimic：运动跟踪的两种训练路线</a></li><li><a href="/entry/2026-10-29-sonic-gr00t-interface/">GR00T 怎样通过 SONIC 控制全身动作</a></li><li><a href="/entry/2026-11-02-supermimic-policy-gradients/">SuperMimic 与 PPO：回报梯度怎样穿过世界模型</a></li><li><a href="/entry/2026-11-26-humanoid-terrain-control/">从视觉目标到上楼：人形机器人的感知与控制接口</a></li><li><a href="/entry/2026-12-07-locomotion-observations/">行走策略的本体观测：角速度、重力投影与短时历史</a></li><li><a aria-current="page" href="/entry/2026-12-08-command-semantics/">模型给出速度，机器人为何只倾斜：命令语义、仲裁与证据</a></li></ol></nav></aside><details class="mobile-article-nav"><summary>目录与专题导航</summary><div class="mobile-article-nav-content"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">问题：推理与命令都正常，是否就证明闭环能走</a><ol><li class="toc-level-3"><a href="#section-2">同一个模型可以复用，不代表执行接口可以原样复用</a></li></ol></li><li class="toc-level-2"><a href="#section-3">物理速度为什么不能直接填进归一化摇杆</a><ol><li class="toc-level-3"><a href="#section-4">死区与比例变换会连续改变含义</a></li><li class="toc-level-3"><a href="#section-5">独立物理速度入口与统一仲裁</a></li></ol></li><li class="toc-level-2"><a href="#section-6">请求被接受，到最终执行，中间还有哪些状态</a><ol><li class="toc-level-3"><a href="#section-7">租约、授权窗口和过期条件分开描述</a></li><li class="toc-level-3"><a href="#section-8">重启不能把旧命令变成新请求</a></li></ol></li><li class="toc-level-2"><a href="#section-9">“只倾斜不迈步”如何避免过早归因</a><ol><li class="toc-level-3"><a href="#section-10">输入证据、姿态响应和行走结果不是一回事</a></li><li class="toc-level-3"><a href="#section-11">把干预与原模型行为分别保存</a></li></ol></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-robot-control-index/">人形机器人动力学与全身控制</a><ol><li><a href="/entry/2026-10-29-model-mpc-wbc/">人形机器人 MPC 与 WBC</a></li><li><a href="/entry/2026-10-29-sonic-supermimic/">SONIC 与 SuperMimic：运动跟踪的两种训练路线</a></li><li><a href="/entry/2026-10-29-sonic-gr00t-interface/">GR00T 怎样通过 SONIC 控制全身动作</a></li><li><a href="/entry/2026-11-02-supermimic-policy-gradients/">SuperMimic 与 PPO：回报梯度怎样穿过世界模型</a></li><li><a href="/entry/2026-11-26-humanoid-terrain-control/">从视觉目标到上楼：人形机器人的感知与控制接口</a></li><li><a href="/entry/2026-12-07-locomotion-observations/">行走策略的本体观测：角速度、重力投影与短时历史</a></li><li><a aria-current="page" href="/entry/2026-12-08-command-semantics/">模型给出速度，机器人为何只倾斜：命令语义、仲裁与证据</a></li></ol></nav></div></details><article class="article-main"><header class="article-header"><p class="eyebrow">机器人控制 · 2026-12-08</p><h1>模型给出速度，机器人为何只倾斜：命令语义、仲裁与证据</h1><p class="article-summary">区分物理速度与摇杆轴值，解释死区逆映射、命令生命周期和迈步诊断中的反证。</p><div class="tags"><span class="tag">技术机制</span><span class="tag">接口约定</span><span class="tag">证据边界</span></div></header><div class="article-body"><h2 id="section-1">问题：推理与命令都正常，是否就证明闭环能走</h2>
+<p>原讨论先把视觉路径模型接入另一类运动平台，随后遇到“命令到达但机体只倾斜”“延长指令后又能迈步”等连续反馈。核心不是仅确认数据能传输，而是逐层核对物理含义、控制权、时间和响应。以下保留讨论中的推理与修正，现场数值和内部部署细节省略；本次归档没有重新操作机器人。</p>
+<h3 id="section-2">同一个模型可以复用，不代表执行接口可以原样复用</h3>
+<p>感知、模型推理和轨迹解码可能仍可使用，但执行端必须重新定义<code>[vx,vy,wz]</code>的单位、参考系、正方向、刷新频率、过期行为与限幅。通常前两项为线速度、后一项为角速度，但数组顺序本身不能证明这一约定已被接收端执行。影子推理验证摄像头和模型链路，没有申请执行控制权时不能算运动闭环验收。</p>
+<p>画面中的“控制关闭”标签也只描述生成它的那个进程。如果独立适配器另有输出能力，标签不能概括整机状态；应显示模型输出、适配器授权、仲裁后的有效命令和反馈，避免用一处UI代替整条链的证据。</p>
+<h2 id="section-3">物理速度为什么不能直接填进归一化摇杆</h2>
+<h3 id="section-4">死区与比例变换会连续改变含义</h3>
+<p>假设一个教学接口用归一化轴值u控制速度，死区为d，正向最大速度为V。仅在采用下面这类分段线性映射时，才有：</p>
+<pre><code class="language-text">|u| ≤ d:  v = 0
+|u| &gt; d:  v = sign(u) · V · (|u|−d)/(1−d)
+
+v = 0:    u = 0
+v ≠ 0:    u = sign(v) · [d + (1−d)·|v|/V]</code></pre>
+<p>u和d无量纲，v与V使用相同速度单位；负向上限不同时要使用对应方向的V。假设d=0.1、V=1、目标v=0.2，逆映射给出u=0.28；直接填u=0.2只会得到约0.111。数字仅用于教学，不是机器人配置或试验建议。</p>
+<p>若下游还做缩放、斜坡、限幅或滤波，以上逆变换不足以恢复目标速度。应记录模型原输出、适配前后数值、仲裁结果、策略实际读入的命令与物理反馈，再找第一个偏离契约的环节。既有讨论先修了单位，再发现死区后的速度仍不符预期，说明只解决第一层缩放不等于完成标定。</p>
+<h3 id="section-5">独立物理速度入口与统一仲裁</h3>
+<p>若提供明确使用SI单位的入口，可减少绕经人类摇杆语义的歧义，但不能绕过控制权、超时和限制。手柄与导航消息都应经过同一个可观测的仲裁规则；手柄产生输入不自动证明它具有最高优先级。行走策略自身可以不依赖TF，导航产生机体速度仍需正确的位姿和坐标变换，二者责任不同。</p>
+<h2 id="section-6">请求被接受，到最终执行，中间还有哪些状态</h2>
+<h3 id="section-7">租约、授权窗口和过期条件分开描述</h3>
+<p>只读检查不取得控制权；申请控制租约并保持零输出，与在有限时间窗允许非零输出，是不同阶段。模型新鲜度、命令有限值、当前控制状态、租约有效期和停止条件需要持续检查，而不是启动时检查一次。非零授权到期、上游数据陈旧时的停止路径应有明确状态与证据；零指令试验不能替代物理急停及全部故障模式验证。</p>
+<p>请求参数超界时，返回拒绝并显示零发送帧，只证明请求没有进入运行态。请求刚被接受就返回零帧，且授权窗口仍未结束，也不能据此判定发送线程故障。应按请求标识关联接受、运行、退出原因与最终统计，再做判断。</p>
+<h3 id="section-8">重启不能把旧命令变成新请求</h3>
+<p>历史讨论中，重启后重放旧停止请求导致组件刚启动便退出，表面像“守护进程没有运行”。一般修正是为请求保留唯一标识、运行代际与有效期，启动时处理明确的新请求，避免状态文件的旧值触发新一轮副作用。重复执行应幂等；但持续命令和一次性操作的重放策略不宜混用。</p>
+<p>模型进程、输出适配器和可视化客户端也不等于三个终端窗口。只重启显示程序不会加载模型参数；代码改在适配器时则需核对适配器实际版本。日志窗口关闭是否影响进程，取决于进程管理方式，不能只凭窗口数量推断系统状态。</p>
+<h2 id="section-9">“只倾斜不迈步”如何避免过早归因</h2>
+<h3 id="section-10">输入证据、姿态响应和行走结果不是一回事</h3>
+<p>指令传到策略、机体出现角速度或姿态变化，支持“部分链路已经产生响应”；它们不证明脚发生接触切换或基座出现有效平移。手柄能够行走而另一入口不能，也只是对照线索：幅值、持续时长、斜坡、初始状态、控制源和历史观测都可能不同。</p>
+<p>原讨论曾提出隐含的起步速度门槛，甚至倾向排除持续时间；后续用户反馈却表明，同一低速命令维持更久也能迈步。这条反证要求撤回确定性门槛结论。现有来源不足以分离速度、持续时间、斜坡和策略历史的作用，更不能推出普适的最小起步速度。</p>
+<h3 id="section-11">把干预与原模型行为分别保存</h3>
+<p>转向较弱时，先对照上游角速度与逐层限幅；若新增增益，可写成<code>w_exec=clip(g·w_model,−w_limit,w_limit)</code>。g为无量纲增益，w使用角速度单位。即使没有修改网络权重，执行策略和闭环行为已经改变，需要与未加增益的基线区别。增益不是目标丢失或身份识别问题的修复，后者见 <a href="https://pdfstudent.github.io/entry/2026-10-29-omtrack-closed-loop/" rel="noreferrer">OmTrack闭环边界</a>。</p>
+<p>本条目可支持接口审查和实验设计，不能替代具体设备的安全控制验证。下一步应在可控试验条件中固定初态和命令来源，对照时间序列、接触和位移证据；未经对应证据，保留候选解释，不把调高参数后的单次成功写成根因证明。</p></div></article></div></main><footer class="footer"><span>PDFstudent · Codex Knowledge Vault</span><span>脱敏发布 · 自动更新 · GitHub Pages</span></footer></div>
+
+</body>
+</html>
