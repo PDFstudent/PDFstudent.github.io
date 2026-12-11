@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="解释重试状态泄漏、控制零速因果链及地图锁下的恢复条件。">
+  <meta property="og:title" content="MPPI 重试为何没有重新评分：失败状态与同周期地图 · PDFstudent 知识库">
+  <meta property="og:description" content="解释重试状态泄漏、控制零速因果链及地图锁下的恢复条件。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pdfstudent.github.io">
+  <title>MPPI 重试为何没有重新评分：失败状态与同周期地图 · PDFstudent 知识库</title>
+  <link rel="stylesheet" href="/assets/site.css?v=f77c20b32b24">
+</head>
+<body>
+  <div class="shell"><header class="site-header">
+    <a href="/" class="brand" aria-label="返回首页"><span class="brand-mark">PS</span><span>PDFstudent · 知识库</span></a>
+    <nav class="nav" aria-label="主导航"><a href="/">首页</a><a href="/topics/">主题</a><a href="/about/">关于</a><span class="visibility-pill">公开笔记</span></nav>
+  </header><main class="page-main article-page"><a class="back" href="/">← 返回首页</a><div class="article-layout"><aside class="article-sidebar"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">具体问题：已经允许重试，为什么仍直接报无有效控制</a></li><li class="toc-level-2"><a href="#section-2">每次采样尝试都需要自己的评分状态</a><ol><li class="toc-level-3"><a href="#section-3">重采样不等于重新评价</a></li><li class="toc-level-3"><a href="#section-4">能区分缺陷的最小用例</a></li></ol></li><li class="toc-level-2"><a href="#section-5">修好后为什么仍可能停车</a><ol><li class="toc-level-3"><a href="#section-6">同一周期重试使用同一地图快照</a></li><li class="toc-level-3"><a href="#section-7">错误状态与零速是一条需要核对的链</a></li></ol></li><li class="toc-level-2"><a href="#section-8">结论与未验证边界</a></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-motion-control-index/">运动控制、精导航与安全</a><ol><li><a href="/entry/2026-10-29-nav-local-controllers/">RPP、MPPI 与全向底盘控制</a></li><li><a href="/entry/2026-10-29-nav-precision-docking/">视觉精导航与横向微移</a></li><li><a href="/entry/2026-10-29-nav-collision-safety/">代价地图、碰撞检查与障碍等待</a></li><li><a href="/entry/2026-10-29-learned-visual-docking/">无标记视觉精停：学习表示与几何闭环如何协作</a></li><li><a href="/entry/2026-11-09-navigation-recovery-evidence/">导航反复退让：用状态、锚点和运动量还原原因</a></li><li><a href="/entry/2026-10-30-nav2-docking/">Nav2 对接框架：准备点、感知精化与充电确认</a></li><li><a aria-current="page" href="/entry/2026-12-11-mppi-retry-evidence/">MPPI 重试为何没有重新评分：失败状态与同周期地图</a></li></ol></nav></aside><details class="mobile-article-nav"><summary>目录与专题导航</summary><div class="mobile-article-nav-content"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">具体问题：已经允许重试，为什么仍直接报无有效控制</a></li><li class="toc-level-2"><a href="#section-2">每次采样尝试都需要自己的评分状态</a><ol><li class="toc-level-3"><a href="#section-3">重采样不等于重新评价</a></li><li class="toc-level-3"><a href="#section-4">能区分缺陷的最小用例</a></li></ol></li><li class="toc-level-2"><a href="#section-5">修好后为什么仍可能停车</a><ol><li class="toc-level-3"><a href="#section-6">同一周期重试使用同一地图快照</a></li><li class="toc-level-3"><a href="#section-7">错误状态与零速是一条需要核对的链</a></li></ol></li><li class="toc-level-2"><a href="#section-8">结论与未验证边界</a></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-motion-control-index/">运动控制、精导航与安全</a><ol><li><a href="/entry/2026-10-29-nav-local-controllers/">RPP、MPPI 与全向底盘控制</a></li><li><a href="/entry/2026-10-29-nav-precision-docking/">视觉精导航与横向微移</a></li><li><a href="/entry/2026-10-29-nav-collision-safety/">代价地图、碰撞检查与障碍等待</a></li><li><a href="/entry/2026-10-29-learned-visual-docking/">无标记视觉精停：学习表示与几何闭环如何协作</a></li><li><a href="/entry/2026-11-09-navigation-recovery-evidence/">导航反复退让：用状态、锚点和运动量还原原因</a></li><li><a href="/entry/2026-10-30-nav2-docking/">Nav2 对接框架：准备点、感知精化与充电确认</a></li><li><a aria-current="page" href="/entry/2026-12-11-mppi-retry-evidence/">MPPI 重试为何没有重新评分：失败状态与同周期地图</a></li></ol></nav></div></details><article class="article-main"><header class="article-header"><p class="eyebrow">运动控制 · 2026-12-11</p><h1>MPPI 重试为何没有重新评分：失败状态与同周期地图</h1><p class="article-summary">解释重试状态泄漏、控制零速因果链及地图锁下的恢复条件。</p><div class="tags"><span class="tag">技术机制</span><span class="tag">证据边界</span><span class="tag">实例</span></div></header><div class="article-body"><h2 id="section-1">具体问题：已经允许重试，为什么仍直接报无有效控制</h2>
+<p>导航中出现零速脉冲，不足以证明真实碰撞，也不足以证明全部是误判。需要按时间对齐求解告警、控制器输出、仲裁后输出和底盘反馈，再区分“命令归零”与“物理停稳”。短脉冲可能仅让机器人减速，较长暂停还可能来自其他控制阶段。</p>
+<p>原讨论在特定源码副本中发现，第一批采样失败留下的标志让第二次评分提前返回。本文只提炼状态生命周期和验证方法，不公布内部版本、日志、车体几何或部署情况。本次没有编译原工程；原对话中的最小测试结果是历史报告。</p>
+<h2 id="section-2">每次采样尝试都需要自己的评分状态</h2>
+<h3 id="section-3">重采样不等于重新评价</h3>
+<p>若评分入口包含 <code>if (fail_flag) return</code>，而重试只重置轨迹、没有清理上一轮标志，则第二轮虽然生成候选，却根本没有被评价。重试预算被消耗，最终仍抛出无有效控制。共享缓存和重试计数也需要定义所属范围：计数通常属于本次控制调用，失败标志与评分缓存属于本次采样尝试。</p>
+<pre><code class="language-text">for attempt in allowed_attempts:
+    clear_failure_and_per_attempt_scores()
+    trajectories = sample(current_state)
+    score(trajectories, locked_costmap)
+    if current_attempt_valid:
+        return selected_control
+raise NoValidControl</code></pre>
+<p>这段是生命周期教学伪码，不是某发行版可直接应用的补丁。不能把“reset函数被调用”当所有状态已复位的证据，需要追踪每个字段的写入与读取。</p>
+<h3 id="section-4">能区分缺陷的最小用例</h3>
+<p>测试评分器应可控地在第一次失败、第二次成功。若只调用评分器一次就报错，则重试流程没有实现预期。还需测试首次成功仅评分一次、两次均失败仍报错、下一次控制调用重新获得预算，以及评分缓存不会沿用上轮值。原讨论报告了这些类型的验证；测试通过证明所测控制流，不证明现场二进制已更新。</p>
+<h2 id="section-5">修好后为什么仍可能停车</h2>
+<h3 id="section-6">同一周期重试使用同一地图快照</h3>
+<p>原讨论核查的调用方式在优化器外锁住局部代价地图，直到重试结束释放。因此第二次采样不能依靠等待一帧雷达来让障碍消失。若相同地图上存在其他可行路径，重试可能找回可行控制；若障碍压住所有候选共享的预测首步，两批都可能失败。</p>
+<p>这解释了“障碍消失就不报错”需要时间限定：若要靠下一次地图更新清掉占用格，应由后续控制周期恢复。同周期重试的价值是更充分地搜索当前图上仍存在的可行解。</p>
+<h3 id="section-7">错误状态与零速是一条需要核对的链</h3>
+<p>当控制服务器捕获 NoValidControl 后选择发零速，求解失败才会成为零速脉冲；下游仲裁和执行器还可能改变时序。修复后第二次成功，可以避免这一次失败分支引起的零速及对应告警；两次确实不可行，仍应走失败处理。不能承诺所有速度为零都消失，也不能把一次控制流程修复当作去除全部环境噪声。</p>
+<h2 id="section-8">结论与未验证边界</h2>
+<p>重试状态泄漏与点云噪声是两个问题：前者使本可尝试的恢复失效，后者改变了碰撞输入。要分别核对运行版本、地图快照、评分调用次数及失败原因。原讨论引用<a href="https://github.com/ros-navigation/navigation2/pull/3350" rel="noreferrer">MPPI首次合入PR</a>和对应历史代码追踪来源，本次未重新确认整个版本谱系，所以不据此泛称所有当前Nav2版本都存在同样缺陷。点云侧的分析见<a href="https://pdfstudent.github.io/entry/2026-12-11-pointcloud-collision-boundary/" rel="noreferrer">近车孤立点与栅格判碰</a>。</p></div></article></div></main><footer class="footer"><span>PDFstudent · Codex Knowledge Vault</span><span>脱敏发布 · 自动更新 · GitHub Pages</span></footer></div>
+
+</body>
+</html>
