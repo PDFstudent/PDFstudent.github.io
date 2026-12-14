@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从容器下载、sysroot到部署进程，逐层判断成功回执能证明什么。">
+  <meta property="og:title" content="交叉编译通过之后：依赖闭包、制品身份与运行切换 · PDFstudent 知识库">
+  <meta property="og:description" content="从容器下载、sysroot到部署进程，逐层判断成功回执能证明什么。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pdfstudent.github.io">
+  <title>交叉编译通过之后：依赖闭包、制品身份与运行切换 · PDFstudent 知识库</title>
+  <link rel="stylesheet" href="/assets/site.css?v=f77c20b32b24">
+</head>
+<body>
+  <div class="shell"><header class="site-header">
+    <a href="/" class="brand" aria-label="返回首页"><span class="brand-mark">PS</span><span>PDFstudent · 知识库</span></a>
+    <nav class="nav" aria-label="主导航"><a href="/">首页</a><a href="/topics/">主题</a><a href="/about/">关于</a><span class="visibility-pill">公开笔记</span></nav>
+  </header><main class="page-main article-page"><a class="back" href="/">← 返回首页</a><div class="article-layout"><aside class="article-sidebar"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">问题：设备上能运行，为什么构建机仍找不到依赖</a><ol><li class="toc-level-3"><a href="#section-2">镜像运行架构与编译目标是两个维度</a></li></ol></li><li class="toc-level-2"><a href="#section-3">依赖发现需要完整开发合同</a><ol><li class="toc-level-3"><a href="#section-4">包名正确不代表组件与ABI正确</a></li><li class="toc-level-3"><a href="#section-5">临时环境修好，不等于环境可复现</a></li></ol></li><li class="toc-level-2"><a href="#section-6">构建检查必须绑定本次执行</a><ol><li class="toc-level-3"><a href="#section-7">Shell错误与旧产物可能共同制造假成功</a></li><li class="toc-level-3"><a href="#section-8">补丁消融应对准其影响阶段</a></li></ol></li><li class="toc-level-2"><a href="#section-9">投送、切换和运行验证不是一个动作</a><ol><li class="toc-level-3"><a href="#section-10">磁盘目录身份不等于当前进程身份</a></li><li class="toc-level-3"><a href="#section-11">容量按峰值新增需求计算</a></li></ol></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-engineering-index/">机器人工程交付与诊断</a><ol><li><a href="/entry/2026-10-29-eng-debug-ci/">日志时间线、版本确认与 CI 诊断</a></li><li><a href="/entry/2026-10-29-eng-build-deploy/">构建产物、完整部署与回滚</a></li><li><a href="/entry/2026-10-29-eng-linux-ops/">Linux 权限、软件包与桌面环境</a></li><li><a href="/entry/2026-10-29-ros-tf-frequency/">ROS 2 的 TF 频率与仿真时钟回跳</a></li><li><a href="/entry/2026-11-05-robot-visualization/">远程机器人可视化：连通、话题与画面为何要分层验收</a></li><li><a href="/entry/2026-11-09-visual-marker-geometry/">视觉标签制版：像素、检测尺寸、静区与安装孔</a></li><li><a href="/entry/2026-11-09-offline-model-loading/">离线模型已缓存，为什么 tokenizer 仍然访问网络</a></li><li><a href="/entry/2026-10-29-mixed-precision-inference/">混合精度与推理引擎：参数存储、算子计算和控制误差</a></li><li><a href="/entry/2026-10-30-conda-container-egl/">Conda 迁移到容器后：为什么 CUDA 可用而 EGL 渲染失败</a></li><li><a href="/entry/2026-11-03-runtime-assets/">容器安装、镜像快照与数据版本：运行环境究竟保存了什么</a></li><li><a href="/entry/2026-11-19-request-lifecycle/">导航请求为何被拒绝：类型、阶段与幂等日志</a></li><li><a href="/entry/2026-11-20-map-editor-event-loop/">地图编辑器卡住或空白：事件重入、缓存与保存边界</a></li><li><a href="/entry/2026-11-20-amr-software-acceptance/">AMR 软件怎样验收：从接口能力到故障恢复</a></li><li><a href="/entry/2026-11-26-robot-dataset-contracts/">机器人数据格式：LeRobot 分片与 VLN episode 怎样对应</a></li><li><a href="/entry/2026-11-27-runtime-performance-evidence/">定位程序占用高：怎样区分热路径、进程数量与日志假设</a></li><li><a href="/entry/2026-12-03-mcap-web-viewing/">MCAP 网页回放：按需读取不等于零下载</a></li><li><a href="/entry/2026-12-04-robot-web-boundaries/">机器人网页接入：协议、ROS Domain 与 TLS 分层排障</a></li><li><a href="/entry/2026-12-04-pointcloud-transport/">大点云网页传输：编码、增量地图与拥塞的不同作用</a></li><li><a href="/entry/2026-12-08-simulation-contract/">仿真导航通过了什么：真值、模型版本与碰撞边界</a></li><li><a aria-current="page" href="/entry/2026-09-23-cross-build-evidence/">交叉编译通过之后：依赖闭包、制品身份与运行切换</a></li></ol></nav></aside><details class="mobile-article-nav"><summary>目录与专题导航</summary><div class="mobile-article-nav-content"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">问题：设备上能运行，为什么构建机仍找不到依赖</a><ol><li class="toc-level-3"><a href="#section-2">镜像运行架构与编译目标是两个维度</a></li></ol></li><li class="toc-level-2"><a href="#section-3">依赖发现需要完整开发合同</a><ol><li class="toc-level-3"><a href="#section-4">包名正确不代表组件与ABI正确</a></li><li class="toc-level-3"><a href="#section-5">临时环境修好，不等于环境可复现</a></li></ol></li><li class="toc-level-2"><a href="#section-6">构建检查必须绑定本次执行</a><ol><li class="toc-level-3"><a href="#section-7">Shell错误与旧产物可能共同制造假成功</a></li><li class="toc-level-3"><a href="#section-8">补丁消融应对准其影响阶段</a></li></ol></li><li class="toc-level-2"><a href="#section-9">投送、切换和运行验证不是一个动作</a><ol><li class="toc-level-3"><a href="#section-10">磁盘目录身份不等于当前进程身份</a></li><li class="toc-level-3"><a href="#section-11">容量按峰值新增需求计算</a></li></ol></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-engineering-index/">机器人工程交付与诊断</a><ol><li><a href="/entry/2026-10-29-eng-debug-ci/">日志时间线、版本确认与 CI 诊断</a></li><li><a href="/entry/2026-10-29-eng-build-deploy/">构建产物、完整部署与回滚</a></li><li><a href="/entry/2026-10-29-eng-linux-ops/">Linux 权限、软件包与桌面环境</a></li><li><a href="/entry/2026-10-29-ros-tf-frequency/">ROS 2 的 TF 频率与仿真时钟回跳</a></li><li><a href="/entry/2026-11-05-robot-visualization/">远程机器人可视化：连通、话题与画面为何要分层验收</a></li><li><a href="/entry/2026-11-09-visual-marker-geometry/">视觉标签制版：像素、检测尺寸、静区与安装孔</a></li><li><a href="/entry/2026-11-09-offline-model-loading/">离线模型已缓存，为什么 tokenizer 仍然访问网络</a></li><li><a href="/entry/2026-10-29-mixed-precision-inference/">混合精度与推理引擎：参数存储、算子计算和控制误差</a></li><li><a href="/entry/2026-10-30-conda-container-egl/">Conda 迁移到容器后：为什么 CUDA 可用而 EGL 渲染失败</a></li><li><a href="/entry/2026-11-03-runtime-assets/">容器安装、镜像快照与数据版本：运行环境究竟保存了什么</a></li><li><a href="/entry/2026-11-19-request-lifecycle/">导航请求为何被拒绝：类型、阶段与幂等日志</a></li><li><a href="/entry/2026-11-20-map-editor-event-loop/">地图编辑器卡住或空白：事件重入、缓存与保存边界</a></li><li><a href="/entry/2026-11-20-amr-software-acceptance/">AMR 软件怎样验收：从接口能力到故障恢复</a></li><li><a href="/entry/2026-11-26-robot-dataset-contracts/">机器人数据格式：LeRobot 分片与 VLN episode 怎样对应</a></li><li><a href="/entry/2026-11-27-runtime-performance-evidence/">定位程序占用高：怎样区分热路径、进程数量与日志假设</a></li><li><a href="/entry/2026-12-03-mcap-web-viewing/">MCAP 网页回放：按需读取不等于零下载</a></li><li><a href="/entry/2026-12-04-robot-web-boundaries/">机器人网页接入：协议、ROS Domain 与 TLS 分层排障</a></li><li><a href="/entry/2026-12-04-pointcloud-transport/">大点云网页传输：编码、增量地图与拥塞的不同作用</a></li><li><a href="/entry/2026-12-08-simulation-contract/">仿真导航通过了什么：真值、模型版本与碰撞边界</a></li><li><a aria-current="page" href="/entry/2026-09-23-cross-build-evidence/">交叉编译通过之后：依赖闭包、制品身份与运行切换</a></li></ol></nav></div></details><article class="article-main"><header class="article-header"><p class="eyebrow">工程实践 · 2026-09-23</p><h1>交叉编译通过之后：依赖闭包、制品身份与运行切换</h1><p class="article-summary">从容器下载、sysroot到部署进程，逐层判断成功回执能证明什么。</p><div class="tags"><span class="tag">技术机制</span><span class="tag">证据边界</span><span class="tag">实例</span></div></header><div class="article-body"><h2 id="section-1">问题：设备上能运行，为什么构建机仍找不到依赖</h2>
+<p>9月20、23、24日的历史交接围绕Docker、交叉编译、OpenCV配置和部署失败展开。设备上已有程序能运行，只证明那份二进制的运行依赖被满足；重新构建还需目标头文件、开发库、包配置和一致的ABI。不能由此直接判断源码与设备不匹配。</p>
+<p>本篇依据pc-01逐回合交接摘要整理，发布端未取得原任务全文，也未重跑原构建。内部工具、镜像身份、认证和部署细节省略；回答缺失与前后版本描述不一致不作补写。</p>
+<h3 id="section-2">镜像运行架构与编译目标是两个维度</h3>
+<p>构建容器在主机上运行，不妨碍其中的交叉编译器生成另一架构的ELF。镜像执行平台、编译器目标、sysroot与项目依赖必须分别检查。默认shell加编译工具只能支持开发环境用途的推断，不能单靠镜像体积判断用途。</p>
+<p>Docker客户端可用、守护进程响应、当前会话有权限和远端仓库可读也彼此独立。镜像拉取成功不等于依赖管理器已经认证；工具显示“不可达”也可能掩盖服务返回的认证失败。诊断应先确认连接、响应、认证和资源授权各层状态，而非仅凭笼统标签修改网络配置。</p>
+<h2 id="section-3">依赖发现需要完整开发合同</h2>
+<h3 id="section-4">包名正确不代表组件与ABI正确</h3>
+<p><code>OpenCVConfig.cmake</code> 或 <code>opencv-config.cmake</code> 未被发现，直接支持的是CMake包配置发现失败。可能是开发文件缺失、前缀不正确或目标sysroot不完整，不能未经检查把 <code>OpenCV_DIR</code> 指向主机库。应核对架构、编译器、C++ ABI、构建类型、组件和链接形式。</p>
+<p>包名相同但裁剪组件不同，调用ArUco等接口时仍可能失败；一个动态依赖链与另一版本静态库也不一定可替换。本次不固化历史回答中不一致的具体库版本。不同目标使用独立生成目录，避免CMake缓存中的编译器和依赖路径混用。</p>
+<h3 id="section-5">临时环境修好，不等于环境可复现</h3>
+<p>临时容器修改不自动成为可重建镜像；配方、构建上下文和依赖来源需要一起记录。容器可写层、镜像、命名卷和主机目录挂载有不同生命周期。当前入口换成主机缓存后，旧命名卷是否仍被其他入口使用要检查实际挂载关系，不能凭名字推断可以删除。</p>
+<p>同一镜像标签可能指向不同对象。digest差异需区分清单索引与具体平台内容；标签相同、ELF架构正确都不足以证明构建复用条件一致。历史回答曾建议绕过一致性检查，但缺少等价证明，本文不继承这一结论。</p>
+<h2 id="section-6">构建检查必须绑定本次执行</h2>
+<h3 id="section-7">Shell错误与旧产物可能共同制造假成功</h3>
+<p><code>echoexport: command not found</code> 一类拼接错误意味着预期赋值没有执行。后续变量可能为空，也可能保留旧会话值，需显式检查。尾部单独运行 <code>file</code> 可能读到上次的ARM64产物，不能为本轮失败构建背书。</p>
+<p>保留构建本身的退出码，关联输入身份、目标平台、结束状态和输出清单，再检查ELF、加载器、动态库与包发现。增量构建可以合法保留未变化文件的旧时间；文件时间新或没有编译进程都不能单独证明全量成功。</p>
+<h3 id="section-8">补丁消融应对准其影响阶段</h3>
+<p>依赖搜索补丁可先比较未修改配置能否发现目标包；影响编译或链接的补丁需实际编译链接代表目标。<code>CMAKE_CROSSCOMPILING</code> 或 <code>CMAKE_SYSROOT</code> 条件内修正通过，不意味着条件外公共 <code>find_package</code> 改动已在原生构建回归。代表目标成功也不能改写成全工作区从零构建成功。</p>
+<h2 id="section-9">投送、切换和运行验证不是一个动作</h2>
+<h3 id="section-10">磁盘目录身份不等于当前进程身份</h3>
+<p>新文件复制完成后，旧进程仍可持有旧可执行文件和库映射，后续动态加载又可能读到新文件，形成混合版本。应分别验证制品来源、接收哈希、切换后的进程身份与健康状态；运行中直接替换目录的历史回执不构成推荐做法。</p>
+<p>依赖 <code>LD_LIBRARY_PATH</code> 才能运行与具备可迁移加载路径不同。ELF的 <code>$ORIGIN</code> 相对路径要与实际依赖布局和加载器规则共同检查。打包工具可能裁剪开发文件或重定位，因此哈希变化先证明文件不同，不能不看制品合同就判为传输错误。两次顺序改名也不能未经证明称作原子事务。</p>
+<h3 id="section-11">容量按峰值新增需求计算</h3>
+<p>压缩包体积不能代表解包和切换所需空间。若从当前空闲空间估算，可写作：</p>
+<pre><code class="language-text">新增需求 ≥ 尚需落盘的压缩包 + 新展开目录
+         + 新增备份复制 + 临时开销</code></pre>
+<p>当前已占用的旧目录不要再计入“新增”需求；同文件系统改名通常不同于跨分区复制。还需检查实际写入分区和inode余量。解包失败不能直接归因于源码或编译，也不意味着应立即删除旧恢复版本。</p>
+<p>原交接中四个回合缺同回合回答，另有文档生成回执却无可复核正文；它们继续作为资料缺项。各层验证范围比一句“部署成功”更适合支持后续诊断。</p></div></article></div></main><footer class="footer"><span>PDFstudent · Codex Knowledge Vault</span><span>脱敏发布 · 自动更新 · GitHub Pages</span></footer></div>
+
+</body>
+</html>
