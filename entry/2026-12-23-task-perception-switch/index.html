@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="导航策略切换：任务意图、物理构型与新观测何时生效">
+  <meta property="og:title" content="导航策略切换：任务意图、物理构型与新观测何时生效 · PDFstudent 知识库">
+  <meta property="og:description" content="导航策略切换：任务意图、物理构型与新观测何时生效">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pdfstudent.github.io">
+  <title>导航策略切换：任务意图、物理构型与新观测何时生效 · PDFstudent 知识库</title>
+  <link rel="stylesheet" href="/assets/site.css?v=f77c20b32b24">
+</head>
+<body>
+  <div class="shell"><header class="site-header">
+    <a href="/" class="brand" aria-label="返回首页"><span class="brand-mark">PS</span><span>PDFstudent · 知识库</span></a>
+    <nav class="nav" aria-label="主导航"><a href="/">首页</a><a href="/topics/">主题</a><a href="/about/">关于</a><span class="visibility-pill">公开笔记</span></nav>
+  </header><main class="page-main article-page"><a class="back" href="/">← 返回首页</a><div class="article-layout"><aside class="article-sidebar"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">问题：换一种导航任务，是否应同时改变运动模型和感知过滤</a><ol><li class="toc-level-3"><a href="#section-2">平台、任务和构型是三个维度</a></li></ol></li><li class="toc-level-2"><a href="#section-3">配置精简应保留唯一来源与明确责任</a><ol><li class="toc-level-3"><a href="#section-4">文件更多不一定更清楚</a></li></ol></li><li class="toc-level-2"><a href="#section-5">参数设置成功之后，还需等待新数据</a><ol><li class="toc-level-3"><a href="#section-6">感知切换影响的是可见障碍范围</a></li></ol></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-navigation-index/">路线规划与导航系统</a><ol><li><a href="/entry/2026-10-29-nav-global-planning/">全局规划、指定路线与重规划策略</a></li><li><a href="/entry/2026-10-29-nav-lifecycle-config/">配置分层、生命周期与故障恢复</a></li><li><a href="/entry/2026-11-02-navigation-event-recording/">导航异常录包：从传感器到执行反馈重建原因</a></li><li><a href="/entry/2026-11-19-route-geometry/">路线资产修改：投影、侧移与运行时生效</a></li><li><a href="/entry/2026-12-03-legged-stair-planning/">足式机器人上楼：全局路线、局部地形与接触规划</a></li><li><a aria-current="page" href="/entry/2026-12-23-task-perception-switch/">导航策略切换：任务意图、物理构型与新观测何时生效</a></li></ol></nav></aside><details class="mobile-article-nav"><summary>目录与专题导航</summary><div class="mobile-article-nav-content"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">问题：换一种导航任务，是否应同时改变运动模型和感知过滤</a><ol><li class="toc-level-3"><a href="#section-2">平台、任务和构型是三个维度</a></li></ol></li><li class="toc-level-2"><a href="#section-3">配置精简应保留唯一来源与明确责任</a><ol><li class="toc-level-3"><a href="#section-4">文件更多不一定更清楚</a></li></ol></li><li class="toc-level-2"><a href="#section-5">参数设置成功之后，还需等待新数据</a><ol><li class="toc-level-3"><a href="#section-6">感知切换影响的是可见障碍范围</a></li></ol></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-navigation-index/">路线规划与导航系统</a><ol><li><a href="/entry/2026-10-29-nav-global-planning/">全局规划、指定路线与重规划策略</a></li><li><a href="/entry/2026-10-29-nav-lifecycle-config/">配置分层、生命周期与故障恢复</a></li><li><a href="/entry/2026-11-02-navigation-event-recording/">导航异常录包：从传感器到执行反馈重建原因</a></li><li><a href="/entry/2026-11-19-route-geometry/">路线资产修改：投影、侧移与运行时生效</a></li><li><a href="/entry/2026-12-03-legged-stair-planning/">足式机器人上楼：全局路线、局部地形与接触规划</a></li><li><a aria-current="page" href="/entry/2026-12-23-task-perception-switch/">导航策略切换：任务意图、物理构型与新观测何时生效</a></li></ol></nav></div></details><article class="article-main"><header class="article-header"><p class="eyebrow">导航算法 · 2026-12-23</p><h1>导航策略切换：任务意图、物理构型与新观测何时生效</h1><p class="article-summary">导航策略切换：任务意图、物理构型与新观测何时生效</p><div class="tags"><span class="tag">接口约定</span><span class="tag">理论推导</span><span class="tag">证据边界</span></div></header><div class="article-body"><h2 id="section-1">问题：换一种导航任务，是否应同时改变运动模型和感知过滤</h2>
+<p>9月24–27日迟到交接讨论了平台默认值、任务策略和拖挂构型。发布端读完已收到的12回合脱敏笔记，尚无法直接读取该设备原文；后续36回合仍待补齐。因此这里保留设计演变与限制，不把早期建议当最终系统。</p>
+<h3 id="section-2">平台、任务和构型是三个维度</h3>
+<p>仿真或真机决定时钟、传感器和执行接口；任务表达期望行为；拖挂与车体几何属于物理构型。固定路线不自动意味着带拖车。Ackermann约束也不等于铰接车辆模型，当前footprint不能代替整条预测轨迹上的拖车扫掠区域。</p>
+<p>可以在配置阶段加载多个具名规划器和控制器，再按任务选择，但要核对版本是否支持所需切换。局部控制器满足曲率约束，不会自动把全局栅格折线路径变成可执行路径；规划、控制和整车几何仍要一致。</p>
+<h2 id="section-3">配置精简应保留唯一来源与明确责任</h2>
+<h3 id="section-4">文件更多不一定更清楚</h3>
+<p>早期多层配置设计随后被质疑过度拆分，后续建议集中数值、缩小策略映射，并仅为真正不同的执行行为区分行为树。重要的是默认值来源和覆盖顺序可追踪，不是文件数量多。缺失插件或行为树应显式失败，不能静默回退到不匹配模式。</p>
+<p>任务替换要先取消旧任务并确认停稳，暂停恢复则保留既定选择。接口字段不变也不保证只更新一个组件足够；配置、行为树、选择逻辑和已加载实例必须匹配。</p>
+<h2 id="section-5">参数设置成功之后，还需等待新数据</h2>
+<h3 id="section-6">感知切换影响的是可见障碍范围</h3>
+<p>自身点云过滤与删除某个方向的环境点不同，后者可能制造真实盲区。改变配置后，旧观测或旧栅格仍可能残留。通用顺序是确认目标配置、等待与之关联的新观测、处理旧地图状态、确认有效观测已经进入消费链，再授权新任务。清图成功本身不证明障碍重新观测完成。</p>
+<p>“具备动态切换能力”“当前过滤开启”“由谁改变状态”是三个问题。仿真复用相同协议仍要独立验证实体、关节、碰撞几何和导航实际订阅的数据；可视化有变化不证明规划器使用了它。原回执只报告局部构建及调度检查，本次没有复验拖车碰撞或现场运行。</p></div></article></div></main><footer class="footer"><span>PDFstudent · Codex Knowledge Vault</span><span>脱敏发布 · 自动更新 · GitHub Pages</span></footer></div>
+
+</body>
+</html>
