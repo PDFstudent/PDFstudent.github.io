@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在线技能生成如何取证：状态机、工具复用与持续控制">
+  <meta property="og:title" content="在线技能生成如何取证：状态机、工具复用与持续控制 · PDFstudent 知识库">
+  <meta property="og:description" content="在线技能生成如何取证：状态机、工具复用与持续控制">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pdfstudent.github.io">
+  <title>在线技能生成如何取证：状态机、工具复用与持续控制 · PDFstudent 知识库</title>
+  <link rel="stylesheet" href="/assets/site.css?v=f77c20b32b24">
+</head>
+<body>
+  <div class="shell"><header class="site-header">
+    <a href="/" class="brand" aria-label="返回首页"><span class="brand-mark">PS</span><span>PDFstudent · 知识库</span></a>
+    <nav class="nav" aria-label="主导航"><a href="/">首页</a><a href="/topics/">主题</a><a href="/about/">关于</a><span class="visibility-pill">公开笔记</span></nav>
+  </header><main class="page-main article-page"><a class="back" href="/">← 返回首页</a><div class="article-layout"><aside class="article-sidebar"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">问题：机器人根据反馈行动，是否说明大模型正在在线决策</a><ol><li class="toc-level-3"><a href="#section-2">状态机有反馈，不代表每步重新调用大模型</a></li></ol></li><li class="toc-level-2"><a href="#section-3">文件在启动后创建，为什么还不足以证明新技能发现</a><ol><li class="toc-level-3"><a href="#section-4">分开记录四种变化</a></li></ol></li><li class="toc-level-2"><a href="#section-5">仿真没有暂停，与实时运行是两个条件</a><ol><li class="toc-level-3"><a href="#section-6">同时记录物理时间、墙钟与信息年龄</a></li><li class="toc-level-3"><a href="#section-7">制动和技能终止需要独立验收</a></li></ol></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-robot-control-index/">人形机器人动力学与全身控制</a><ol><li><a href="/entry/2026-10-29-model-mpc-wbc/">人形机器人 MPC 与 WBC</a></li><li><a href="/entry/2026-10-29-sonic-supermimic/">SONIC 与 SuperMimic：运动跟踪的两种训练路线</a></li><li><a href="/entry/2026-10-29-sonic-gr00t-interface/">GR00T 怎样通过 SONIC 控制全身动作</a></li><li><a href="/entry/2026-11-02-supermimic-policy-gradients/">SuperMimic 与 PPO：回报梯度怎样穿过世界模型</a></li><li><a href="/entry/2026-11-26-humanoid-terrain-control/">从视觉目标到上楼：人形机器人的感知与控制接口</a></li><li><a href="/entry/2026-12-07-locomotion-observations/">行走策略的本体观测：角速度、重力投影与短时历史</a></li><li><a href="/entry/2026-12-08-command-semantics/">模型给出速度，机器人为何只倾斜：命令语义、仲裁与证据</a></li><li><a href="/entry/2026-12-14-trajectory-execution/">模型有轨迹却没有迈步：限幅、死区、放行与控制权诊断</a></li><li><a href="/entry/2026-12-23-ik-retargeting/">遥操作为何静态准、动态慢：相对位姿、QP 逆解与延迟</a></li><li><a href="/entry/2026-12-24-perception-validation/">高分分割为何仍会选错支撑面：多视角几何与验收边界</a></li><li><a aria-current="page" href="/entry/2026-12-24-online-skills/">在线技能生成如何取证：状态机、工具复用与持续控制</a></li></ol></nav></aside><details class="mobile-article-nav"><summary>目录与专题导航</summary><div class="mobile-article-nav-content"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">问题：机器人根据反馈行动，是否说明大模型正在在线决策</a><ol><li class="toc-level-3"><a href="#section-2">状态机有反馈，不代表每步重新调用大模型</a></li></ol></li><li class="toc-level-2"><a href="#section-3">文件在启动后创建，为什么还不足以证明新技能发现</a><ol><li class="toc-level-3"><a href="#section-4">分开记录四种变化</a></li></ol></li><li class="toc-level-2"><a href="#section-5">仿真没有暂停，与实时运行是两个条件</a><ol><li class="toc-level-3"><a href="#section-6">同时记录物理时间、墙钟与信息年龄</a></li><li class="toc-level-3"><a href="#section-7">制动和技能终止需要独立验收</a></li></ol></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-robot-control-index/">人形机器人动力学与全身控制</a><ol><li><a href="/entry/2026-10-29-model-mpc-wbc/">人形机器人 MPC 与 WBC</a></li><li><a href="/entry/2026-10-29-sonic-supermimic/">SONIC 与 SuperMimic：运动跟踪的两种训练路线</a></li><li><a href="/entry/2026-10-29-sonic-gr00t-interface/">GR00T 怎样通过 SONIC 控制全身动作</a></li><li><a href="/entry/2026-11-02-supermimic-policy-gradients/">SuperMimic 与 PPO：回报梯度怎样穿过世界模型</a></li><li><a href="/entry/2026-11-26-humanoid-terrain-control/">从视觉目标到上楼：人形机器人的感知与控制接口</a></li><li><a href="/entry/2026-12-07-locomotion-observations/">行走策略的本体观测：角速度、重力投影与短时历史</a></li><li><a href="/entry/2026-12-08-command-semantics/">模型给出速度，机器人为何只倾斜：命令语义、仲裁与证据</a></li><li><a href="/entry/2026-12-14-trajectory-execution/">模型有轨迹却没有迈步：限幅、死区、放行与控制权诊断</a></li><li><a href="/entry/2026-12-23-ik-retargeting/">遥操作为何静态准、动态慢：相对位姿、QP 逆解与延迟</a></li><li><a href="/entry/2026-12-24-perception-validation/">高分分割为何仍会选错支撑面：多视角几何与验收边界</a></li><li><a aria-current="page" href="/entry/2026-12-24-online-skills/">在线技能生成如何取证：状态机、工具复用与持续控制</a></li></ol></nav></div></details><article class="article-main"><header class="article-header"><p class="eyebrow">机器人控制 · 2026-12-24</p><h1>在线技能生成如何取证：状态机、工具复用与持续控制</h1><p class="article-summary">在线技能生成如何取证：状态机、工具复用与持续控制</p><div class="tags"><span class="tag">控制接口</span><span class="tag">证据边界</span><span class="tag">系统验证</span></div></header><div class="article-body"><h2 id="section-1">问题：机器人根据反馈行动，是否说明大模型正在在线决策</h2>
+<p>12月24日的连续追问把几种容易混淆的能力拆开：预先生成有条件分支的程序、运行中计算参数、运行中调用大模型、运行中修改工具。它们都可能形成闭环，但闭环的决策者和可改变的范围不同。本文提炼原讨论中的纠正与验收方法，不发布私有实验数值，也未重新运行原模型。</p>
+<h3 id="section-2">状态机有反馈，不代表每步重新调用大模型</h3>
+<p>一个程序可在每次更新时检查目标距离、关节速度和观测有效性，再决定接近、停车、等待或伸手。若阶段顺序、阈值和异常分支在启动前固定，运行期选择是本地状态机执行。控制台打印“正在规划”也不能证明发生了模型推理，证据应包含真实请求、输入观测时间、结果返回和动作接受时间。</p>
+<p>在线技能决策则允许根据新观测选择不同工具、改变子目标或提出新候选技能。它仍需要本地执行器持续做轨迹跟踪、平衡和超时处理；高层异步决策不能替代这些连续控制。</p>
+<h2 id="section-3">文件在启动后创建，为什么还不足以证明新技能发现</h2>
+<h3 id="section-4">分开记录四种变化</h3>
+<div class="table-scroll" role="region" aria-label="对照表" tabindex="0"><table><thead><tr><th scope="col">变化</th><th scope="col">可验证证据</th><th scope="col">不能推出的结论</th></tr></thead><tbody><tr><td>重新封装已有算法</td><td>依赖与源码差异</td><td>算法从零产生</td></tr><tr><td>根据观测调整参数</td><td>输入与参数计算记录</td><td>技能逻辑改变</td></tr><tr><td>组合已有动作</td><td>调用顺序与分支变化</td><td>新底层能力形成</td></tr><tr><td>为失败生成新逻辑</td><td>失败证据、候选版本、验证与首次执行</td><td>一次成功足以证明泛化</td></tr></tbody></table></div>
+<p>原讨论后来承认：运行后创建的多个工具仍复用了先前的定位、运动学和插值算法，其中针对新视觉失败的修正才更接近新增逻辑。文件修改时间只能支持时间顺序，应结合调用时源码快照和执行日志，不能靠文件数量计能力增长。</p>
+<p>技能数量、版本数量、当前有效版本数、执行过一次与成功复用多次，也应分别统计。失败后现场修补属于适应过程；要评估积累效果，应冻结技能库，再测试未参与修补的新场景。空库仍可能拥有标定、运动学、通用执行器等先验，必须列出。</p>
+<h2 id="section-5">仿真没有暂停，与实时运行是两个条件</h2>
+<h3 id="section-6">同时记录物理时间、墙钟与信息年龄</h3>
+<p>令物理时间增量为Δt_sim，墙钟增量为Δt_wall，实时倍率为ρ=Δt_sim/Δt_wall。推理期间物理步数增加，只说明引擎没有完全等待模型；ρ显著小于1时，真实环境中的动态变化不能由该实验直接外推。</p>
+<p>还应记录观测采集到命令被执行的年龄。降低物理推进速度会减小以仿真秒计的通信延迟，却不必然降低真实计算耗时。模型队列返回旧结果时，执行器应根据任务代次、观测时效和当前状态判断是否仍可接受，不能按返回顺序盲目执行。</p>
+<h3 id="section-7">制动和技能终止需要独立验收</h3>
+<p>慢速感知推理占满队列时，本地停止与超时机制仍应可运行。撤销速度目标、收到停止确认、测得连续低速，是三个时间点；最后一个才更接近停稳证据。暂停物理循环进行代码生成的实验不能用来证明动态避障延迟。</p>
+<p>原回答经历了暂停式实验、本地冻结策略、会话中在线工具决策等不同阶段，后期能力不能倒推到早期。当前对话驱动的工具实验也不自动等于已独立部署的长期自主服务。恢复成功、无需恢复成功、无人工介入成功的统计边界见<a href="https://pdfstudent.github.io/entry/2026-12-21-simulation-evidence/" rel="noreferrer">仿真证据专题</a>。</p></div></article></div></main><footer class="footer"><span>PDFstudent · Codex Knowledge Vault</span><span>脱敏发布 · 自动更新 · GitHub Pages</span></footer></div>
+
+</body>
+</html>

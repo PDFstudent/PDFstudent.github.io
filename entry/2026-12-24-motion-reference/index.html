@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="IK、轨迹规划与全身跟踪：谁生成目标，谁执行运动">
+  <meta property="og:title" content="IK、轨迹规划与全身跟踪：谁生成目标，谁执行运动 · PDFstudent 知识库">
+  <meta property="og:description" content="IK、轨迹规划与全身跟踪：谁生成目标，谁执行运动">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pdfstudent.github.io">
+  <title>IK、轨迹规划与全身跟踪：谁生成目标，谁执行运动 · PDFstudent 知识库</title>
+  <link rel="stylesheet" href="/assets/site.css?v=f77c20b32b24">
+</head>
+<body>
+  <div class="shell"><header class="site-header">
+    <a href="/" class="brand" aria-label="返回首页"><span class="brand-mark">PS</span><span>PDFstudent · 知识库</span></a>
+    <nav class="nav" aria-label="主导航"><a href="/">首页</a><a href="/topics/">主题</a><a href="/about/">关于</a><span class="visibility-pill">公开笔记</span></nav>
+  </header><main class="page-main article-page"><a class="back" href="/">← 返回首页</a><div class="article-layout"><aside class="article-sidebar"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">问题：输出包含手臂的全身策略，为什么不能直接指定手的位置</a><ol><li class="toc-level-3"><a href="#section-2">从语言目标到动作至少经过三种表示</a></li></ol></li><li class="toc-level-2"><a href="#section-3">IK 求姿态，轨迹规划解决到达过程</a><ol><li class="toc-level-3"><a href="#section-4">一个目标解不包含整条路径</a></li></ol></li><li class="toc-level-2"><a href="#section-5">跟踪器需要完整且一致的未来参考</a><ol><li class="toc-level-3"><a href="#section-6">状态、参考和掩码各有提供者</a></li><li class="toc-level-3"><a href="#section-7">边移动边操作不能简单拼接两套输出</a></li></ol></li><li class="toc-level-2"><a href="#section-8">仿真到真机要保持控制语义</a><ol><li class="toc-level-3"><a href="#section-9">内部PD参考不等于安全的位置指令</a></li><li class="toc-level-3"><a href="#section-10">接触代理需要对照和误差说明</a></li></ol></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-motion-control-index/">运动控制、精导航与安全</a><ol><li><a href="/entry/2026-10-29-nav-local-controllers/">RPP、MPPI 与全向底盘控制</a></li><li><a href="/entry/2026-10-29-nav-precision-docking/">视觉精导航与横向微移</a></li><li><a href="/entry/2026-10-29-nav-collision-safety/">代价地图、碰撞检查与障碍等待</a></li><li><a href="/entry/2026-10-29-learned-visual-docking/">无标记视觉精停：学习表示与几何闭环如何协作</a></li><li><a href="/entry/2026-11-09-navigation-recovery-evidence/">导航反复退让：用状态、锚点和运动量还原原因</a></li><li><a href="/entry/2026-10-30-nav2-docking/">Nav2 对接框架：准备点、感知精化与充电确认</a></li><li><a href="/entry/2026-12-11-mppi-retry-evidence/">MPPI 重试为何没有重新评分：失败状态与同周期地图</a></li><li><a aria-current="page" href="/entry/2026-12-24-motion-reference/">IK、轨迹规划与全身跟踪：谁生成目标，谁执行运动</a></li></ol></nav></aside><details class="mobile-article-nav"><summary>目录与专题导航</summary><div class="mobile-article-nav-content"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">问题：输出包含手臂的全身策略，为什么不能直接指定手的位置</a><ol><li class="toc-level-3"><a href="#section-2">从语言目标到动作至少经过三种表示</a></li></ol></li><li class="toc-level-2"><a href="#section-3">IK 求姿态，轨迹规划解决到达过程</a><ol><li class="toc-level-3"><a href="#section-4">一个目标解不包含整条路径</a></li></ol></li><li class="toc-level-2"><a href="#section-5">跟踪器需要完整且一致的未来参考</a><ol><li class="toc-level-3"><a href="#section-6">状态、参考和掩码各有提供者</a></li><li class="toc-level-3"><a href="#section-7">边移动边操作不能简单拼接两套输出</a></li></ol></li><li class="toc-level-2"><a href="#section-8">仿真到真机要保持控制语义</a><ol><li class="toc-level-3"><a href="#section-9">内部PD参考不等于安全的位置指令</a></li><li class="toc-level-3"><a href="#section-10">接触代理需要对照和误差说明</a></li></ol></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-motion-control-index/">运动控制、精导航与安全</a><ol><li><a href="/entry/2026-10-29-nav-local-controllers/">RPP、MPPI 与全向底盘控制</a></li><li><a href="/entry/2026-10-29-nav-precision-docking/">视觉精导航与横向微移</a></li><li><a href="/entry/2026-10-29-nav-collision-safety/">代价地图、碰撞检查与障碍等待</a></li><li><a href="/entry/2026-10-29-learned-visual-docking/">无标记视觉精停：学习表示与几何闭环如何协作</a></li><li><a href="/entry/2026-11-09-navigation-recovery-evidence/">导航反复退让：用状态、锚点和运动量还原原因</a></li><li><a href="/entry/2026-10-30-nav2-docking/">Nav2 对接框架：准备点、感知精化与充电确认</a></li><li><a href="/entry/2026-12-11-mppi-retry-evidence/">MPPI 重试为何没有重新评分：失败状态与同周期地图</a></li><li><a aria-current="page" href="/entry/2026-12-24-motion-reference/">IK、轨迹规划与全身跟踪：谁生成目标，谁执行运动</a></li></ol></nav></div></details><article class="article-main"><header class="article-header"><p class="eyebrow">机器人控制 · 2026-12-24</p><h1>IK、轨迹规划与全身跟踪：谁生成目标，谁执行运动</h1><p class="article-summary">IK、轨迹规划与全身跟踪：谁生成目标，谁执行运动</p><div class="tags"><span class="tag">控制接口</span><span class="tag">证据边界</span><span class="tag">系统验证</span></div></header><div class="article-body"><h2 id="section-1">问题：输出包含手臂的全身策略，为什么不能直接指定手的位置</h2>
+<p>关键在输入契约。速度条件策略即使输出全部关节，也可能只学习用摆臂帮助行走；输入没有手部目标时，不能把“拥有手臂控制输出”解释成“支持任意手部任务”。动作跟踪分支则接受参考运动，两种分支不能混为一谈。原讨论据后续检查纠正了对某模型“不能控臂”的早期概括；这里不公开内部权重、张量规格或部署配置。</p>
+<h3 id="section-2">从语言目标到动作至少经过三种表示</h3>
+<p>高层选择目标和操作方式；感知与运动学给出带坐标系的手部目标；规划器生成带时间的关节或身体参考；跟踪器依据当前状态输出动作，最后由伺服解释为位置、速度或受限力矩。模型名称不能代替各层输入输出契约，也不能证明已部署的后端与本地文件一致。</p>
+<h2 id="section-3">IK 求姿态，轨迹规划解决到达过程</h2>
+<h3 id="section-4">一个目标解不包含整条路径</h3>
+<p>设关节向量为q，正运动学位置为p(q)，目标为p*，可用如下说明性目标表示数值IK：</p>
+<pre><code class="language-text">min_q  ||p(q)-p*||² + λ_R ||e_R(q)||² + λ_q ||q-q_seed||²
+s.t.   q_min ≤ q ≤ q_max</code></pre>
+<p>e_R是选定的旋转误差表示，各权重需要处理量纲；q_seed有助于选连续的解支。得到终点姿态仍不保证途中没有碰撞、速度不超限或全身平衡。</p>
+<p>规划器可生成抬升、悬停、接近等中间位姿，调用IK，再时间参数化。以零端点速度与加速度的五次插值为说明：</p>
+<pre><code class="language-text">u = t/T
+s(u) = 10u³ - 15u⁴ + 6u⁵
+q(t) = q0 + s(u)(q1-q0)</code></pre>
+<p>T改变速度和加速度尺度；曲线光滑不代表满足电机能力。关节空间光滑也不代表手掌沿直线，若要求直线接近，应检查笛卡尔路径及连续IK解。只设少量中间点和高度门槛，不应描述为通用无碰撞规划器。</p>
+<h2 id="section-5">跟踪器需要完整且一致的未来参考</h2>
+<h3 id="section-6">状态、参考和掩码各有提供者</h3>
+<p>通常状态估计器提供关节及基座状态，规划器提供未来参考，适配器负责关节排序、坐标转换、历史动作、归一化和跟踪掩码。只给右臂轨迹时，其余身体部位的参考如何补齐必须明确。参考时刻未必等间隔，不能仅凭张量长度猜测时序。</p>
+<p>某个导出模型具有可移动或上肢模式名称，不证明训练分布覆盖了移动接触。评价模型优劣需要相同目标、参考轨迹、输入限制和验收规则；观察到一个分支成功，不能宣布整个模型优于另一个。</p>
+<h3 id="section-7">边移动边操作不能简单拼接两套输出</h3>
+<p>把行走策略的腿部动作与IK手臂角度直接拼接，会忽略腰部、支撑脚和身体动量的耦合。需要协调全身参考、接触条件和执行时序。移动与操作时间重叠率可定义为两类有效活动区间交集占约定任务区间的比例，但必须结合实际位移、手部误差与接触证据，不能把原地保持或抖动计为移动操作。</p>
+<p>复用旧行走轨迹只能验证该参考下的跟踪，不等于在线落脚规划。短时推行后脱离也不能报告持续接触完成。原报告中放慢仿真以降低模拟延迟的结果，保留为非墙钟实时实验。</p>
+<h2 id="section-8">仿真到真机要保持控制语义</h2>
+<h3 id="section-9">内部PD参考不等于安全的位置指令</h3>
+<p>当动作被用于计算并限幅力矩时，内部参考角可能超过几何位置范围，而实际关节仍未越限。将该参考直接发送给另一套位置伺服，会改变闭环含义。应核对缩放、零位、限幅、速率与控制模式，优先保留已验证的本地执行边界。</p>
+<p>URDF一致支持模型几何一致，不证明编码器零位、手眼标定、负载变形和掌面偏移已校准。固定站位下IK可达也不证明导航已把机器人送到那个站位。已注册动作ID接口与任意在线参考接口是不同能力。</p>
+<h3 id="section-10">接触代理需要对照和误差说明</h3>
+<p>关节跟踪残差包含模型误差、摩擦、惯性与控制误差，不能直接标为真实力传感器输出。相同参考下“有物体/空场”对照、抬离后差异消失，可以增强外部阻挡证据，但仍不能独立给出精确接触力或掌心贴合程度。上肢控制不必然要求新训练RL；IK、轨迹、现有全身跟踪与经过验证的柔顺控制承担不同职责。本次只整理原讨论与一般数学说明，未重跑机器人实验。</p></div></article></div></main><footer class="footer"><span>PDFstudent · Codex Knowledge Vault</span><span>脱敏发布 · 自动更新 · GitHub Pages</span></footer></div>
+
+</body>
+</html>

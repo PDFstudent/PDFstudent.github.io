@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="路线拐弯失败如何分层诊断：曲率、平滑姿态与控制器包装">
+  <meta property="og:title" content="路线拐弯失败如何分层诊断：曲率、平滑姿态与控制器包装 · PDFstudent 知识库">
+  <meta property="og:description" content="路线拐弯失败如何分层诊断：曲率、平滑姿态与控制器包装">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pdfstudent.github.io">
+  <title>路线拐弯失败如何分层诊断：曲率、平滑姿态与控制器包装 · PDFstudent 知识库</title>
+  <link rel="stylesheet" href="/assets/site.css?v=f77c20b32b24">
+</head>
+<body>
+  <div class="shell"><header class="site-header">
+    <a href="/" class="brand" aria-label="返回首页"><span class="brand-mark">PS</span><span>PDFstudent · 知识库</span></a>
+    <nav class="nav" aria-label="主导航"><a href="/">首页</a><a href="/topics/">主题</a><a href="/about/">关于</a><span class="visibility-pill">公开笔记</span></nav>
+  </header><main class="page-main article-page"><a class="back" href="/">← 返回首页</a><div class="article-layout"><aside class="article-sidebar"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">问题：控制器选对了，为什么仍然没有运动进度</a><ol><li class="toc-level-3"><a href="#section-2">栅格空闲与车辆可行不同</a></li></ol></li><li class="toc-level-2"><a href="#section-3">平滑器先失败时，不要归因于尚未运行的控制器</a><ol><li class="toc-level-3"><a href="#section-4">路径朝向可能只是占位</a></li></ol></li><li class="toc-level-2"><a href="#section-5">内部运动模型与外层对齐策略独立</a><ol><li class="toc-level-3"><a href="#section-6">全向MPPI不要求删除RotationShim</a></li></ol></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-navigation-index/">路线规划与导航系统</a><ol><li><a href="/entry/2026-10-29-nav-global-planning/">全局规划、指定路线与重规划策略</a></li><li><a href="/entry/2026-10-29-nav-lifecycle-config/">配置分层、生命周期与故障恢复</a></li><li><a href="/entry/2026-11-02-navigation-event-recording/">导航异常录包：从传感器到执行反馈重建原因</a></li><li><a href="/entry/2026-11-19-route-geometry/">路线资产修改：投影、侧移与运行时生效</a></li><li><a href="/entry/2026-12-03-legged-stair-planning/">足式机器人上楼：全局路线、局部地形与接触规划</a></li><li><a href="/entry/2026-12-23-task-perception-switch/">导航策略切换：任务意图、物理构型与新观测何时生效</a></li><li><a aria-current="page" href="/entry/2026-12-24-route-controller/">路线拐弯失败如何分层诊断：曲率、平滑姿态与控制器包装</a></li></ol></nav></aside><details class="mobile-article-nav"><summary>目录与专题导航</summary><div class="mobile-article-nav-content"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">问题：控制器选对了，为什么仍然没有运动进度</a><ol><li class="toc-level-3"><a href="#section-2">栅格空闲与车辆可行不同</a></li></ol></li><li class="toc-level-2"><a href="#section-3">平滑器先失败时，不要归因于尚未运行的控制器</a><ol><li class="toc-level-3"><a href="#section-4">路径朝向可能只是占位</a></li></ol></li><li class="toc-level-2"><a href="#section-5">内部运动模型与外层对齐策略独立</a><ol><li class="toc-level-3"><a href="#section-6">全向MPPI不要求删除RotationShim</a></li></ol></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-navigation-index/">路线规划与导航系统</a><ol><li><a href="/entry/2026-10-29-nav-global-planning/">全局规划、指定路线与重规划策略</a></li><li><a href="/entry/2026-10-29-nav-lifecycle-config/">配置分层、生命周期与故障恢复</a></li><li><a href="/entry/2026-11-02-navigation-event-recording/">导航异常录包：从传感器到执行反馈重建原因</a></li><li><a href="/entry/2026-11-19-route-geometry/">路线资产修改：投影、侧移与运行时生效</a></li><li><a href="/entry/2026-12-03-legged-stair-planning/">足式机器人上楼：全局路线、局部地形与接触规划</a></li><li><a href="/entry/2026-12-23-task-perception-switch/">导航策略切换：任务意图、物理构型与新观测何时生效</a></li><li><a aria-current="page" href="/entry/2026-12-24-route-controller/">路线拐弯失败如何分层诊断：曲率、平滑姿态与控制器包装</a></li></ol></nav></div></details><article class="article-main"><header class="article-header"><p class="eyebrow">导航算法 · 2026-12-24</p><h1>路线拐弯失败如何分层诊断：曲率、平滑姿态与控制器包装</h1><p class="article-summary">路线拐弯失败如何分层诊断：曲率、平滑姿态与控制器包装</p><div class="tags"><span class="tag">控制接口</span><span class="tag">证据边界</span><span class="tag">系统验证</span></div></header><div class="article-body"><h2 id="section-1">问题：控制器选对了，为什么仍然没有运动进度</h2>
+<p>9月28日的迟到交接把问题从任务切换转向路径可跟随性。进度超时只说明在检查窗口内未达到所定义的位移或转角，不直接区分路径不可行、主动停等、命令拒绝和执行器不响应。先沿时间线核对等待状态、速度输出和实际位姿，再选择调参对象。</p>
+<h3 id="section-2">栅格空闲与车辆可行不同</h3>
+<p>二维栅格规划器可生成碰撞空闲的折线路径，前进车式模型却有曲率约束。说明性关系为 |ω|≤|v|/R_min；若还禁止横移、倒车和原地旋转，侧方入口就需要可行的接入曲线。延长进度超时不能使几何不可行的入口可行。</p>
+<p>MPPI时域约为T=NΔt，粗略空间范围为L≈vT；低速时空间前视可能短。这仅解释候选原因，不证明必然失败。RPP更换插件也不修复尖锐路径，曲率调速阈值更不等于硬性转弯半径约束。</p>
+<h2 id="section-3">平滑器先失败时，不要归因于尚未运行的控制器</h2>
+<h3 id="section-4">路径朝向可能只是占位</h3>
+<p>非圆形footprint的碰撞结果依赖姿态。若规划器的路径朝向是占位值，平滑器却将起终点朝向固定为约束，可能按错误语义检查碰撞。比较原路径姿态、真实起点姿态和平滑切线，确认任务是否真的要求终点航向；放开朝向并非普适修复，更不允许直接禁用碰撞检查。</p>
+<p>服务加载多个smoother不代表依次调用多个插件，实际请求的smoother_id及行为树才决定执行图。开发环境有插件也不证明部署依赖闭包包含它。可见假障碍还应检查自回波与静态图证据，不能靠缩小安全边界消除报警。</p>
+<h2 id="section-5">内部运动模型与外层对齐策略独立</h2>
+<h3 id="section-6">全向MPPI不要求删除RotationShim</h3>
+<p>内部Omni模型允许横向候选，外层Shim处理显式航向对齐，两种职责并不互斥。原讨论后来承认移除包装层属于额外行为变化，并要求静态配置与运行时配置生成器一起恢复。保留Shim参数却移除插件，可能只是留下无人读取的配置。</p>
+<p>历史交接还讨论了旋转预测失败后的内部控制器接管；这属于特定版本的异常路径，应以实际安装源码核对，不能承诺自动反向旋转或横移脱困。本文没有把未复核的分支行为当作现行指南。</p>
+<p>路线专用前进控制、普通任务的航向处理、终点朝向与停稳判据分别定义。控制器配置测试通过仍不证明拖车感知和碰撞覆盖，最终限制见<a href="https://pdfstudent.github.io/entry/2026-12-23-task-perception-switch/" rel="noreferrer">任务与感知切换</a>。原设备实验未重跑。</p></div></article></div></main><footer class="footer"><span>PDFstudent · Codex Knowledge Vault</span><span>脱敏发布 · 自动更新 · GitHub Pages</span></footer></div>
+
+</body>
+</html>
