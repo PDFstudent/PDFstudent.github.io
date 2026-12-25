@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在线步态从哪里来：LIPM、ZMP、双腿IK与全身跟踪">
+  <meta property="og:title" content="在线步态从哪里来：LIPM、ZMP、双腿IK与全身跟踪 · PDFstudent 知识库">
+  <meta property="og:description" content="在线步态从哪里来：LIPM、ZMP、双腿IK与全身跟踪">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pdfstudent.github.io">
+  <title>在线步态从哪里来：LIPM、ZMP、双腿IK与全身跟踪 · PDFstudent 知识库</title>
+  <link rel="stylesheet" href="/assets/site.css?v=f77c20b32b24">
+</head>
+<body>
+  <div class="shell"><header class="site-header">
+    <a href="/" class="brand" aria-label="返回首页"><span class="brand-mark">PS</span><span>PDFstudent · 知识库</span></a>
+    <nav class="nav" aria-label="主导航"><a href="/">首页</a><a href="/topics/">主题</a><a href="/about/">关于</a><span class="visibility-pill">公开笔记</span></nav>
+  </header><main class="page-main article-page"><a class="back" href="/">← 返回首页</a><div class="article-layout"><aside class="article-sidebar"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">问题：已有全身跟踪模型，为什么还需要生成步态</a><ol><li class="toc-level-3"><a href="#section-2">相同权重不代表相同数据流</a></li></ol></li><li class="toc-level-2"><a href="#section-3">支撑时序与质心运动承担不同职责</a><ol><li class="toc-level-3"><a href="#section-4">LIPM 把复杂动力学压缩为明确假设</a></li><li class="toc-level-3"><a href="#section-5">预览解不等于实际ZMP闭环</a></li></ol></li><li class="toc-level-2"><a href="#section-6">双腿IK把空间参考变成关节参考</a><ol><li class="toc-level-3"><a href="#section-7">先统一坐标，再求关节角</a></li></ol></li><li class="toc-level-2"><a href="#section-8">参考轨迹能否直接送给伺服</a><ol><li class="toc-level-3"><a href="#section-9">运动学参考、控制目标与力矩分开比较</a></li></ol></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-motion-control-index/">运动控制、精导航与安全</a><ol><li><a href="/entry/2026-10-29-nav-local-controllers/">RPP、MPPI 与全向底盘控制</a></li><li><a href="/entry/2026-10-29-nav-precision-docking/">视觉精导航与横向微移</a></li><li><a href="/entry/2026-10-29-nav-collision-safety/">代价地图、碰撞检查与障碍等待</a></li><li><a href="/entry/2026-10-29-learned-visual-docking/">无标记视觉精停：学习表示与几何闭环如何协作</a></li><li><a href="/entry/2026-11-09-navigation-recovery-evidence/">导航反复退让：用状态、锚点和运动量还原原因</a></li><li><a href="/entry/2026-10-30-nav2-docking/">Nav2 对接框架：准备点、感知精化与充电确认</a></li><li><a href="/entry/2026-12-11-mppi-retry-evidence/">MPPI 重试为何没有重新评分：失败状态与同周期地图</a></li><li><a href="/entry/2026-12-24-motion-reference/">IK、轨迹规划与全身跟踪：谁生成目标，谁执行运动</a></li><li><a href="/entry/2026-12-25-motion-smoothness/">动作为什么不流畅：参考阶梯、关节限幅与控制时序</a></li><li><a aria-current="page" href="/entry/2026-12-25-gait-reference/">在线步态从哪里来：LIPM、ZMP、双腿IK与全身跟踪</a></li></ol></nav></aside><details class="mobile-article-nav"><summary>目录与专题导航</summary><div class="mobile-article-nav-content"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">问题：已有全身跟踪模型，为什么还需要生成步态</a><ol><li class="toc-level-3"><a href="#section-2">相同权重不代表相同数据流</a></li></ol></li><li class="toc-level-2"><a href="#section-3">支撑时序与质心运动承担不同职责</a><ol><li class="toc-level-3"><a href="#section-4">LIPM 把复杂动力学压缩为明确假设</a></li><li class="toc-level-3"><a href="#section-5">预览解不等于实际ZMP闭环</a></li></ol></li><li class="toc-level-2"><a href="#section-6">双腿IK把空间参考变成关节参考</a><ol><li class="toc-level-3"><a href="#section-7">先统一坐标，再求关节角</a></li></ol></li><li class="toc-level-2"><a href="#section-8">参考轨迹能否直接送给伺服</a><ol><li class="toc-level-3"><a href="#section-9">运动学参考、控制目标与力矩分开比较</a></li></ol></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-motion-control-index/">运动控制、精导航与安全</a><ol><li><a href="/entry/2026-10-29-nav-local-controllers/">RPP、MPPI 与全向底盘控制</a></li><li><a href="/entry/2026-10-29-nav-precision-docking/">视觉精导航与横向微移</a></li><li><a href="/entry/2026-10-29-nav-collision-safety/">代价地图、碰撞检查与障碍等待</a></li><li><a href="/entry/2026-10-29-learned-visual-docking/">无标记视觉精停：学习表示与几何闭环如何协作</a></li><li><a href="/entry/2026-11-09-navigation-recovery-evidence/">导航反复退让：用状态、锚点和运动量还原原因</a></li><li><a href="/entry/2026-10-30-nav2-docking/">Nav2 对接框架：准备点、感知精化与充电确认</a></li><li><a href="/entry/2026-12-11-mppi-retry-evidence/">MPPI 重试为何没有重新评分：失败状态与同周期地图</a></li><li><a href="/entry/2026-12-24-motion-reference/">IK、轨迹规划与全身跟踪：谁生成目标，谁执行运动</a></li><li><a href="/entry/2026-12-25-motion-smoothness/">动作为什么不流畅：参考阶梯、关节限幅与控制时序</a></li><li><a aria-current="page" href="/entry/2026-12-25-gait-reference/">在线步态从哪里来：LIPM、ZMP、双腿IK与全身跟踪</a></li></ol></nav></div></details><article class="article-main"><header class="article-header"><p class="eyebrow">机器人控制 · 2026-12-25</p><h1>在线步态从哪里来：LIPM、ZMP、双腿IK与全身跟踪</h1><p class="article-summary">在线步态从哪里来：LIPM、ZMP、双腿IK与全身跟踪</p><div class="tags"><span class="tag">步态规划</span><span class="tag">LIPM</span><span class="tag">ZMP</span><span class="tag">逆运动学</span></div></header><div class="article-body"><h2 id="section-1">问题：已有全身跟踪模型，为什么还需要生成步态</h2>
+<p>12月25日的追问纠正了一个架构混淆：策略根据状态输出当前控制动作，不等于它直接输出未来一段可供另一个模型跟踪的步态。若要从策略得到未来参考，还需要展开动力学、状态预测或其他明确机制。两个模型都有全身跟踪能力时，默认串联并不能证明收益。</p>
+<h3 id="section-2">相同权重不代表相同数据流</h3>
+<p>比较实验时，分别记录在线调用的模型、参考数据来源、视觉处理、状态估计、轨迹生成与执行控制。历史步态曾由某个策略产生，并不表示该策略在新实验中在线推理。复用相同参考的对照组也可能根据各自实时状态输出不同控制动作。由助手事先编写程序，与高层模型在运行中重新决定动作，是不同条件。</p>
+<h2 id="section-3">支撑时序与质心运动承担不同职责</h2>
+<h3 id="section-4">LIPM 把复杂动力学压缩为明确假设</h3>
+<p>步态规划先决定支撑脚、落脚位置和切换时间，再生成摆动脚与身体参考。线性倒立摆模型（LIPM）在水平支撑面、恒定质心高度以及受约束的质心角动量变化等假设下，用水平质心位置与ZMP描述运动。它不是全身动力学可行性的证明。<a href="https://scaron.info/robotics/linear-inverted-pendulum-model.html" rel="noreferrer">LIPM推导与假设</a></p>
+<pre><code class="language-text">ω = sqrt(g/h)
+ẍ = ω²(x - p_x)
+ÿ = ω²(y - p_y)</code></pre>
+<p>这里h为质心到支撑面的恒定高度，g为重力加速度，p为ZMP在支撑面内的位置。单脚支撑和双脚支撑的有效区域不同；安排期望ZMP随支撑切换，有助于计算身体的预先转移。ZMP位于支撑区域内仍不能单独保证关节力矩、摩擦、足端可达和碰撞约束全部成立。</p>
+<h3 id="section-5">预览解不等于实际ZMP闭环</h3>
+<p>原讨论中的简化规划用双向指数权重近似有界质心解。作为数学说明，给定完整支撑计划p(t)，无限时间域的有界解可写成：</p>
+<pre><code class="language-text">x(t) = (ω/2) ∫ exp(-ω|t-τ|) p_x(τ) dτ</code></pre>
+<p>离散实现截取有限窗口并归一化权重；窗口边界、支撑计划的延拓和滚动重算都会影响结果。未来部分来自已规划的支撑位置，并非提前读取真实未来观测。该计算不能自动匹配任意当前质心状态，也不等同于标准预览控制器或完整MPC。</p>
+<p>只用视觉和关节状态生成期望ZMP，没有足底接触测量或可信的接触估计时，不能称为实际ZMP测量闭环。用质心轨迹近似骨盆轨迹也有误差：伸臂和躯干运动会改变全身质心相对骨盆的位置。</p>
+<h2 id="section-6">双腿IK把空间参考变成关节参考</h2>
+<h3 id="section-7">先统一坐标，再求关节角</h3>
+<p>规划得到的是骨盆、左右脚的位置和姿态，电机或某些跟踪模式需要关节向量。IK在一致坐标系下求解这些几何目标。阻尼最小二乘的说明性更新为：</p>
+<pre><code class="language-text">Δq = (JᵀJ + λI)⁻¹Jᵀe
+q_next = q + Δq</code></pre>
+<p>J为任务雅可比，e为位置与选定姿态误差，λ为正的正则系数；实现中通常解线性系统，而非显式求逆。位置与旋转误差需要一致的权重和量纲，此外还需限位、连续解支及收敛检查。很小的IK残差只说明运动学模型中解接近目标，不代表执行后的脚部误差同样小。</p>
+<p>如果跟踪器的输入同时要求关节和身体参考，IK后再FK可能是输入适配需要。能否去掉IK，取决于实际支持的稀疏参考模式、训练覆盖和闭环验证；不能只凭模式名称推断模型会补全所有身体运动。</p>
+<h2 id="section-8">参考轨迹能否直接送给伺服</h2>
+<h3 id="section-9">运动学参考、控制目标与力矩分开比较</h3>
+<p>可以设计直接跟踪参考的控制器，但浮动基座行走还需处理支撑切换、动量和接触。全身跟踪策略会根据实际状态修正动作，因此参考角与最终伺服目标可能不同。某个采样点计算出的力矩差异，只能说明两种控制律不同，不能证明其中一种必然失稳。</p>
+<p>原讨论报告了用数学步态替换历史参考后的仿真，同时明确仅覆盖有限步数直线运动；持续接触、任意转向、墙钟实时和高层在线决策仍未全部成立。本文不发布私有模型规格、设备参数或实验数值，也没有重新运行原实验。后续诊断见<a href="https://pdfstudent.github.io/entry/2026-12-25-motion-smoothness/" rel="noreferrer">运动平顺性</a>。</p></div></article></div></main><footer class="footer"><span>PDFstudent · Codex Knowledge Vault</span><span>脱敏发布 · 自动更新 · GitHub Pages</span></footer></div>
+
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="动作为什么不流畅：参考阶梯、关节限幅与控制时序">
+  <meta property="og:title" content="动作为什么不流畅：参考阶梯、关节限幅与控制时序 · PDFstudent 知识库">
+  <meta property="og:description" content="动作为什么不流畅：参考阶梯、关节限幅与控制时序">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pdfstudent.github.io">
+  <title>动作为什么不流畅：参考阶梯、关节限幅与控制时序 · PDFstudent 知识库</title>
+  <link rel="stylesheet" href="/assets/site.css?v=f77c20b32b24">
+</head>
+<body>
+  <div class="shell"><header class="site-header">
+    <a href="/" class="brand" aria-label="返回首页"><span class="brand-mark">PS</span><span>PDFstudent · 知识库</span></a>
+    <nav class="nav" aria-label="主导航"><a href="/">首页</a><a href="/topics/">主题</a><a href="/about/">关于</a><span class="visibility-pill">公开笔记</span></nav>
+  </header><main class="page-main article-page"><a class="back" href="/">← 返回首页</a><div class="article-layout"><aside class="article-sidebar"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">问题：视频看起来顿挫，应先改模型还是规划器</a><ol><li class="toc-level-3"><a href="#section-2">同步比较四条时间线</a></li></ol></li><li class="toc-level-2"><a href="#section-3">低频参考与逐关节裁剪怎样制造反向运动</a><ol><li class="toc-level-3"><a href="#section-4">零阶保持会把连续目标变为阶梯</a></li><li class="toc-level-3"><a href="#section-5">独立裁剪会改变关节协同方向</a></li></ol></li><li class="toc-level-2"><a href="#section-6">用对照约束原因，避免把代理结果当完成</a><ol><li class="toc-level-3"><a href="#section-7">空场复现能排除什么</a></li><li class="toc-level-3"><a href="#section-8">相同参考也不保证相同执行</a></li></ol></li><li class="toc-level-2"><a href="#section-9">验收连续性要包含采样周期</a><ol><li class="toc-level-3"><a href="#section-10">平滑指标与任务质量同时报告</a></li></ol></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-motion-control-index/">运动控制、精导航与安全</a><ol><li><a href="/entry/2026-10-29-nav-local-controllers/">RPP、MPPI 与全向底盘控制</a></li><li><a href="/entry/2026-10-29-nav-precision-docking/">视觉精导航与横向微移</a></li><li><a href="/entry/2026-10-29-nav-collision-safety/">代价地图、碰撞检查与障碍等待</a></li><li><a href="/entry/2026-10-29-learned-visual-docking/">无标记视觉精停：学习表示与几何闭环如何协作</a></li><li><a href="/entry/2026-11-09-navigation-recovery-evidence/">导航反复退让：用状态、锚点和运动量还原原因</a></li><li><a href="/entry/2026-10-30-nav2-docking/">Nav2 对接框架：准备点、感知精化与充电确认</a></li><li><a href="/entry/2026-12-11-mppi-retry-evidence/">MPPI 重试为何没有重新评分：失败状态与同周期地图</a></li><li><a href="/entry/2026-12-24-motion-reference/">IK、轨迹规划与全身跟踪：谁生成目标，谁执行运动</a></li><li><a aria-current="page" href="/entry/2026-12-25-motion-smoothness/">动作为什么不流畅：参考阶梯、关节限幅与控制时序</a></li><li><a href="/entry/2026-12-25-gait-reference/">在线步态从哪里来：LIPM、ZMP、双腿IK与全身跟踪</a></li></ol></nav></aside><details class="mobile-article-nav"><summary>目录与专题导航</summary><div class="mobile-article-nav-content"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">问题：视频看起来顿挫，应先改模型还是规划器</a><ol><li class="toc-level-3"><a href="#section-2">同步比较四条时间线</a></li></ol></li><li class="toc-level-2"><a href="#section-3">低频参考与逐关节裁剪怎样制造反向运动</a><ol><li class="toc-level-3"><a href="#section-4">零阶保持会把连续目标变为阶梯</a></li><li class="toc-level-3"><a href="#section-5">独立裁剪会改变关节协同方向</a></li></ol></li><li class="toc-level-2"><a href="#section-6">用对照约束原因，避免把代理结果当完成</a><ol><li class="toc-level-3"><a href="#section-7">空场复现能排除什么</a></li><li class="toc-level-3"><a href="#section-8">相同参考也不保证相同执行</a></li></ol></li><li class="toc-level-2"><a href="#section-9">验收连续性要包含采样周期</a><ol><li class="toc-level-3"><a href="#section-10">平滑指标与任务质量同时报告</a></li></ol></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-motion-control-index/">运动控制、精导航与安全</a><ol><li><a href="/entry/2026-10-29-nav-local-controllers/">RPP、MPPI 与全向底盘控制</a></li><li><a href="/entry/2026-10-29-nav-precision-docking/">视觉精导航与横向微移</a></li><li><a href="/entry/2026-10-29-nav-collision-safety/">代价地图、碰撞检查与障碍等待</a></li><li><a href="/entry/2026-10-29-learned-visual-docking/">无标记视觉精停：学习表示与几何闭环如何协作</a></li><li><a href="/entry/2026-11-09-navigation-recovery-evidence/">导航反复退让：用状态、锚点和运动量还原原因</a></li><li><a href="/entry/2026-10-30-nav2-docking/">Nav2 对接框架：准备点、感知精化与充电确认</a></li><li><a href="/entry/2026-12-11-mppi-retry-evidence/">MPPI 重试为何没有重新评分：失败状态与同周期地图</a></li><li><a href="/entry/2026-12-24-motion-reference/">IK、轨迹规划与全身跟踪：谁生成目标，谁执行运动</a></li><li><a aria-current="page" href="/entry/2026-12-25-motion-smoothness/">动作为什么不流畅：参考阶梯、关节限幅与控制时序</a></li><li><a href="/entry/2026-12-25-gait-reference/">在线步态从哪里来：LIPM、ZMP、双腿IK与全身跟踪</a></li></ol></nav></div></details><article class="article-main"><header class="article-header"><p class="eyebrow">机器人控制 · 2026-12-25</p><h1>动作为什么不流畅：参考阶梯、关节限幅与控制时序</h1><p class="article-summary">动作为什么不流畅：参考阶梯、关节限幅与控制时序</p><div class="tags"><span class="tag">轨迹平滑</span><span class="tag">控制时延</span><span class="tag">受约束IK</span><span class="tag">实验证据</span></div></header><div class="article-body"><h2 id="section-1">问题：视频看起来顿挫，应先改模型还是规划器</h2>
+<p>原讨论把运动卡顿拆成显示、参考生成、跟踪策略和物理反馈四层。低刷新率控制台会放大视觉卡顿；参考本身不连续、控制延迟或跟踪误差则可能形成真实运动问题。只看视频不应直接宣布底层模型能力不足。</p>
+<h3 id="section-2">同步比较四条时间线</h3>
+<p>保留观测采集、规划完成、策略输出、命令生效及反馈时间。将期望手脚位置、IK结果、经过限制的参考、最终动作和实测状态放在同一时间轴。离线侧视像素速度描述画面运动，不能直接当作真实空间速度；它用于分析也不代表被输入控制器。</p>
+<h2 id="section-3">低频参考与逐关节裁剪怎样制造反向运动</h2>
+<h3 id="section-4">零阶保持会把连续目标变为阶梯</h3>
+<p>若IK每隔若干策略周期才更新，其余周期保持原目标，跟踪器会反复收到相同值后突然跳到新值。提高IK更新率或在相邻解之间生成连续、受约束的轨迹可减少阶梯，但不能由“频率更高”直接推出物理执行更稳定。未来预览也要随时间推进，不能只复制当前姿态冒充未来运动。</p>
+<h3 id="section-5">独立裁剪会改变关节协同方向</h3>
+<p>下面用假设的两个关节说明几何问题，而非任何设备的实际参数。若IK给出增量(-0.10, 0.50)，逐轴裁剪至绝对值0.08后得到(-0.08, 0.08)。原来的幅值比例1:5变成1:1；肩肘动作关系改变，末端可能偏离甚至暂时反向。统一缩放为(-0.016, 0.08)可保留关节增量方向，但仍不能保证非线性末端路径满足约束。</p>
+<p>更直接的办法是在求解时加入限制，而非先求一个不可及时到达的解再逐轴截断。例如以下是说明性局部优化：</p>
+<pre><code class="language-text">min_Δq ||JΔq - e||²_W + λ||Δq||²
+s.t. q_min ≤ q + Δq ≤ q_max
+     -v_max Δt ≤ Δq ≤ v_max Δt</code></pre>
+<p>还可约束相邻周期速度变化，并检查碰撞与任务优先级；这个局部运动学问题本身不证明全身动力学稳定。</p>
+<h2 id="section-6">用对照约束原因，避免把代理结果当完成</h2>
+<h3 id="section-7">空场复现能排除什么</h3>
+<p>原讨论指出，移除目标物后仍出现类似回抬，削弱了“全部由物体碰撞导致”的解释。它不能排除估计误差、控制时序和其他接触影响。按原观测离线重算IK后，参考轨迹更平滑，只证明生成器改变；尚需重新送入闭环验证。参考端几何回抬和反馈端估计回抬是两种指标，不能混用分母报告改善率。</p>
+<h3 id="section-8">相同参考也不保证相同执行</h3>
+<p>原回答报告同参考下延迟较小的一次对照表现较好，这支持系统对时序敏感，尚不足以估计普遍因果效应。调整上肢参考后单步腿部动作变化，支持策略存在跨身体输入耦合，不能单独证明长时任务稳定或全身规划已经最优。</p>
+<p>固定骨盆高度、简单支撑时序和分开规划的上下肢，可能把大量协调留给跟踪器。模型训练分布、参考可行性和真实延迟仍需分别消融；不能把所有自然性问题归因于IK，也不能把很小的IK残差当作跟踪器应当完美执行的证据。</p>
+<h2 id="section-9">验收连续性要包含采样周期</h2>
+<h3 id="section-10">平滑指标与任务质量同时报告</h3>
+<p>对等时间采样的关节序列，速度、加速度和jerk的有限差分分别需要除以Δt、Δt²和Δt³。仅比较角度二阶差分的RMS，而不同实验采样周期不同，会产生误导。还应比较末端误差、脚部离地、躯干运动、持续接触与任务完成情况，避免只追求画面平滑。</p>
+<p>在最终策略输出上强行加低通可能增加相位延迟，改善显示同时削弱平衡反馈。因此先定位输入参考和时序的变化，再验证输出处理。本文保留原讨论中的候选原因与证据强度，未重新运行其物理实验或确认私有诊断结果。</p></div></article></div></main><footer class="footer"><span>PDFstudent · Codex Knowledge Vault</span><span>脱敏发布 · 自动更新 · GitHub Pages</span></footer></div>
+
+</body>
+</html>
