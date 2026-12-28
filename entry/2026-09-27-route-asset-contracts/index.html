@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="站点与路线采集：草稿、唯一标识与定位可信度">
+  <meta property="og:title" content="站点与路线采集：草稿、唯一标识与定位可信度 · PDFstudent 知识库">
+  <meta property="og:description" content="站点与路线采集：草稿、唯一标识与定位可信度">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pdfstudent.github.io">
+  <title>站点与路线采集：草稿、唯一标识与定位可信度 · PDFstudent 知识库</title>
+  <link rel="stylesheet" href="/assets/site.css?v=f77c20b32b24">
+</head>
+<body>
+  <div class="shell"><header class="site-header">
+    <a href="/" class="brand" aria-label="返回首页"><span class="brand-mark">PS</span><span>PDFstudent · 知识库</span></a>
+    <nav class="nav" aria-label="主导航"><a href="/">首页</a><a href="/topics/">主题</a><a href="/about/">关于</a><span class="visibility-pill">公开笔记</span></nav>
+  </header><main class="page-main article-page"><a class="back" href="/">← 返回首页</a><div class="article-layout"><aside class="article-sidebar"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">已有定位导航，采集站点是否需要再启动一套栈</a><ol><li class="toc-level-3"><a href="#section-2">一个站点草稿与路线点列表不是同一种状态</a></li></ol></li><li class="toc-level-2"><a href="#section-3">名称、业务ID与写入原子性分别解决什么</a><ol><li class="toc-level-3"><a href="#section-4">唯一性与显式更新</a></li></ol></li><li class="toc-level-2"><a href="#section-5">TF仍在更新，为什么采集会被拒绝</a><ol><li class="toc-level-3"><a href="#section-6">连续局部位姿不等于可信全局资产</a></li><li class="toc-level-3"><a href="#section-7">路线参考点不自动覆盖拖挂几何</a></li></ol></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-navigation-index/">路线规划与导航系统</a><ol><li><a href="/entry/2026-10-29-nav-global-planning/">全局规划、指定路线与重规划策略</a></li><li><a href="/entry/2026-10-29-nav-lifecycle-config/">配置分层、生命周期与故障恢复</a></li><li><a href="/entry/2026-11-02-navigation-event-recording/">导航异常录包：从传感器到执行反馈重建原因</a></li><li><a href="/entry/2026-11-19-route-geometry/">路线资产修改：投影、侧移与运行时生效</a></li><li><a href="/entry/2026-12-03-legged-stair-planning/">足式机器人上楼：全局路线、局部地形与接触规划</a></li><li><a href="/entry/2026-12-23-task-perception-switch/">导航策略切换：任务意图、物理构型与新观测何时生效</a></li><li><a href="/entry/2026-12-24-route-controller/">路线拐弯失败如何分层诊断：曲率、平滑姿态与控制器包装</a></li><li><a aria-current="page" href="/entry/2026-09-27-route-asset-contracts/">站点与路线采集：草稿、唯一标识与定位可信度</a></li></ol></nav></aside><details class="mobile-article-nav"><summary>目录与专题导航</summary><div class="mobile-article-nav-content"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">已有定位导航，采集站点是否需要再启动一套栈</a><ol><li class="toc-level-3"><a href="#section-2">一个站点草稿与路线点列表不是同一种状态</a></li></ol></li><li class="toc-level-2"><a href="#section-3">名称、业务ID与写入原子性分别解决什么</a><ol><li class="toc-level-3"><a href="#section-4">唯一性与显式更新</a></li></ol></li><li class="toc-level-2"><a href="#section-5">TF仍在更新，为什么采集会被拒绝</a><ol><li class="toc-level-3"><a href="#section-6">连续局部位姿不等于可信全局资产</a></li><li class="toc-level-3"><a href="#section-7">路线参考点不自动覆盖拖挂几何</a></li></ol></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-navigation-index/">路线规划与导航系统</a><ol><li><a href="/entry/2026-10-29-nav-global-planning/">全局规划、指定路线与重规划策略</a></li><li><a href="/entry/2026-10-29-nav-lifecycle-config/">配置分层、生命周期与故障恢复</a></li><li><a href="/entry/2026-11-02-navigation-event-recording/">导航异常录包：从传感器到执行反馈重建原因</a></li><li><a href="/entry/2026-11-19-route-geometry/">路线资产修改：投影、侧移与运行时生效</a></li><li><a href="/entry/2026-12-03-legged-stair-planning/">足式机器人上楼：全局路线、局部地形与接触规划</a></li><li><a href="/entry/2026-12-23-task-perception-switch/">导航策略切换：任务意图、物理构型与新观测何时生效</a></li><li><a href="/entry/2026-12-24-route-controller/">路线拐弯失败如何分层诊断：曲率、平滑姿态与控制器包装</a></li><li><a aria-current="page" href="/entry/2026-09-27-route-asset-contracts/">站点与路线采集：草稿、唯一标识与定位可信度</a></li></ol></nav></div></details><article class="article-main"><header class="article-header"><p class="eyebrow">导航与控制 · 2026-09-27</p><h1>站点与路线采集：草稿、唯一标识与定位可信度</h1><p class="article-summary">站点与路线采集：草稿、唯一标识与定位可信度</p><div class="tags"><span class="tag">历史补交</span><span class="tag">资产采集</span><span class="tag">保存语义</span></div></header><div class="article-body"><h2 id="section-1">已有定位导航，采集站点是否需要再启动一套栈</h2>
+<p>9月27日迟到交接讨论站点与路线如何形成可复用资产。采集器可以消费既有地图坐标下的位姿，监视端负责显示与触发；重复启动定位或速度发布者可能引入TF和控制冲突。需要确认地图绑定、参考坐标、定位可信度和保存权限，而不是把进程数量当作采集能力。</p>
+<p>发布端本轮逐条读取了19条脱敏交接记录，未直接取得采集设备的原会话；其中4条缺答、3条缺问保持独立来源。本篇只使用有依据的机制，不补造缺失回答，也没有重做现场部署实验。</p>
+<h3 id="section-2">一个站点草稿与路线点列表不是同一种状态</h3>
+<p>单点草稿再次采集可能替换待保存位姿；路线模式可能按序追加多个点。连续采集不必天然要求逐站重启进程，关键是采集、保存成功和进入下一草稿的状态转换。原讨论后续修正了早先过于保守的重启建议。</p>
+<p>采集成功、自动命名和自动保存是三项不同能力。保存返回前应确认标识与目标文件；不能从按钮响应推断资产已经落盘。</p>
+<h2 id="section-3">名称、业务ID与写入原子性分别解决什么</h2>
+<h3 id="section-4">唯一性与显式更新</h3>
+<p>名称冲突和业务ID冲突应分别检查，新增与覆盖更新采用不同意图。编号区间只能帮助识别，不能替代类型字段和唯一性约束。读取现有资产、合并新条目并原子替换，可避免消费者看到半写入文件。</p>
+<p>但两个写者同时读取版本V，各自在V上添加不同条目，后一个原子替换仍可能覆盖前一个更新。原子可见性不等于并发串行性，需要单写者、锁或版本比较等适当机制。这是通用推导，不是原系统已经实现并发控制的声明。</p>
+<h2 id="section-5">TF仍在更新，为什么采集会被拒绝</h2>
+<h3 id="section-6">连续局部位姿不等于可信全局资产</h3>
+<p>地图坐标下站点会被后续任务长期复用，因此可能采用比临时运动显示更严格的定位门控。系统曾有可信全局锚点、随后只靠局部里程计传播时，TF仍连续，却可能逐渐偏离真实全局位置。未建立锚点的冷启动、搜索中和已锚定后的短时降级不能合并成一种状态。</p>
+<p>若设计允许降级采集，应约束锚点有效性、TF新鲜度、未验证时间或路程，并按资产精度要求决定是否放行；直接取消状态检查会放行更多不可信情况。具体阈值仍需实际误差数据支持，本文不给出无条件可用的数值。</p>
+<h3 id="section-7">路线参考点不自动覆盖拖挂几何</h3>
+<p>路线描述选定参考系的位置和朝向，不能直接当成拖车轮轴轨迹。接入拖挂后，路线坐标可能仍有意义，但转弯扫掠、内轮差和侧后余量需要重新评估。观测过滤与碰撞几何用途不同，相关纠正见<a href="https://pdfstudent.github.io/entry/2026-12-23-task-perception-switch/" rel="noreferrer">任务与感知切换</a>。</p></div></article></div></main><footer class="footer"><span>PDFstudent · Codex Knowledge Vault</span><span>脱敏发布 · 自动更新 · GitHub Pages</span></footer></div>
+
+</body>
+</html>
