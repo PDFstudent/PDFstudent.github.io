@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="导航业务与手动测试共存：会话所有权和切换条件">
+  <meta property="og:title" content="导航业务与手动测试共存：会话所有权和切换条件 · PDFstudent 知识库">
+  <meta property="og:description" content="导航业务与手动测试共存：会话所有权和切换条件">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pdfstudent.github.io">
+  <title>导航业务与手动测试共存：会话所有权和切换条件 · PDFstudent 知识库</title>
+  <link rel="stylesheet" href="/assets/site.css?v=f77c20b32b24">
+</head>
+<body>
+  <div class="shell"><header class="site-header">
+    <a href="/" class="brand" aria-label="返回首页"><span class="brand-mark">PS</span><span>PDFstudent · 知识库</span></a>
+    <nav class="nav" aria-label="主导航"><a href="/">首页</a><a href="/topics/">主题</a><a href="/about/">关于</a><span class="visibility-pill">公开笔记</span></nav>
+  </header><main class="page-main article-page"><a class="back" href="/">← 返回首页</a><div class="article-layout"><aside class="article-sidebar"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">增加测试界面，为什么可能影响原有导航业务</a><ol><li class="toc-level-3"><a href="#section-2">界面、业务资产、控制权限分别判断</a></li></ol></li><li class="toc-level-2"><a href="#section-3">正确切换需要覆盖准备期间的状态变化</a><ol><li class="toc-level-3"><a href="#section-4">停稳检查必须靠近真正切换的时刻</a></li><li class="toc-level-3"><a href="#section-5">通信实体本身也可能构成冲突</a></li></ol></li><li class="toc-level-2"><a href="#section-6">怎样验证而不混淆证据</a><ol><li class="toc-level-3"><a href="#section-7">异常分支和非默认组合也属于合同</a></li><li class="toc-level-3"><a href="#section-8">静态就绪与行为成功分别报告</a></li></ol></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-navigation-index/">路线规划与导航系统</a><ol><li><a href="/entry/2026-10-29-nav-global-planning/">全局规划、指定路线与重规划策略</a></li><li><a href="/entry/2026-10-29-nav-lifecycle-config/">配置分层、生命周期与故障恢复</a></li><li><a href="/entry/2026-11-02-navigation-event-recording/">导航异常录包：从传感器到执行反馈重建原因</a></li><li><a href="/entry/2026-11-19-route-geometry/">路线资产修改：投影、侧移与运行时生效</a></li><li><a href="/entry/2026-12-03-legged-stair-planning/">足式机器人上楼：全局路线、局部地形与接触规划</a></li><li><a href="/entry/2026-12-23-task-perception-switch/">导航策略切换：任务意图、物理构型与新观测何时生效</a></li><li><a href="/entry/2026-12-24-route-controller/">路线拐弯失败如何分层诊断：曲率、平滑姿态与控制器包装</a></li><li><a href="/entry/2026-09-27-route-asset-contracts/">站点与路线采集：草稿、唯一标识与定位可信度</a></li><li><a aria-current="page" href="/entry/2026-12-30-navigation-sessions/">导航业务与手动测试共存：会话所有权和切换条件</a></li></ol></nav></aside><details class="mobile-article-nav"><summary>目录与专题导航</summary><div class="mobile-article-nav-content"><nav class="article-toc" aria-label="本文目录"><strong>本文目录</strong><ol><li class="toc-level-2"><a href="#section-1">增加测试界面，为什么可能影响原有导航业务</a><ol><li class="toc-level-3"><a href="#section-2">界面、业务资产、控制权限分别判断</a></li></ol></li><li class="toc-level-2"><a href="#section-3">正确切换需要覆盖准备期间的状态变化</a><ol><li class="toc-level-3"><a href="#section-4">停稳检查必须靠近真正切换的时刻</a></li><li class="toc-level-3"><a href="#section-5">通信实体本身也可能构成冲突</a></li></ol></li><li class="toc-level-2"><a href="#section-6">怎样验证而不混淆证据</a><ol><li class="toc-level-3"><a href="#section-7">异常分支和非默认组合也属于合同</a></li><li class="toc-level-3"><a href="#section-8">静态就绪与行为成功分别报告</a></li></ol></li></ol></nav><nav class="series-nav" aria-label="专题导航"><strong>专题导航</strong><a class="series-parent" href="/entry/2026-10-29-navigation-index/">路线规划与导航系统</a><ol><li><a href="/entry/2026-10-29-nav-global-planning/">全局规划、指定路线与重规划策略</a></li><li><a href="/entry/2026-10-29-nav-lifecycle-config/">配置分层、生命周期与故障恢复</a></li><li><a href="/entry/2026-11-02-navigation-event-recording/">导航异常录包：从传感器到执行反馈重建原因</a></li><li><a href="/entry/2026-11-19-route-geometry/">路线资产修改：投影、侧移与运行时生效</a></li><li><a href="/entry/2026-12-03-legged-stair-planning/">足式机器人上楼：全局路线、局部地形与接触规划</a></li><li><a href="/entry/2026-12-23-task-perception-switch/">导航策略切换：任务意图、物理构型与新观测何时生效</a></li><li><a href="/entry/2026-12-24-route-controller/">路线拐弯失败如何分层诊断：曲率、平滑姿态与控制器包装</a></li><li><a href="/entry/2026-09-27-route-asset-contracts/">站点与路线采集：草稿、唯一标识与定位可信度</a></li><li><a aria-current="page" href="/entry/2026-12-30-navigation-sessions/">导航业务与手动测试共存：会话所有权和切换条件</a></li></ol></nav></div></details><article class="article-main"><header class="article-header"><p class="eyebrow">导航算法 · 2026-12-30</p><h1>导航业务与手动测试共存：会话所有权和切换条件</h1><p class="article-summary">导航业务与手动测试共存：会话所有权和切换条件</p><div class="tags"><span class="tag">会话互斥</span><span class="tag">控制权</span><span class="tag">就绪状态</span></div></header><div class="article-body"><h2 id="section-1">增加测试界面，为什么可能影响原有导航业务</h2>
+<p>一个系统既要自动处理业务任务，又要允许用户手动建图、加载测试地图和发起导航。新增界面并不能代替这些入口之间的所有权协议。原讨论先考虑扩大地图管理功能，随后明确收缩为会话隔离；本文保留这一边界，不把自动注册地图等早期提案写成已经实现。</p>
+<h3 id="section-2">界面、业务资产、控制权限分别判断</h3>
+<p>缺少业务默认地图或站点时，管理界面可以保持可用并显示诊断，允许进入独立测试流程，但不能显示业务就绪。测试地图可以不具备业务注册身份；手动加载成功不应隐式修改下次开机的默认业务地图。</p>
+<div class="table-scroll" role="region" aria-label="对照表" tabindex="0"><table><thead><tr><th scope="col">状态</th><th scope="col">测试入口的合理行为</th></tr></thead><tbody><tr><td>管理服务可用，业务资产缺失</td><td>显示原因，允许经验证的独立测试</td></tr><tr><td>业务会话存在但无活动任务</td><td>按切换合同申请独占权</td></tr><tr><td>业务任务执行或暂停</td><td>拒绝冲突切换，保留任务所有权</td></tr><tr><td>正在停止或切换</td><td>拒绝重入，并报告当前阶段</td></tr><tr><td>独立测试会话活动</td><td>业务入口不得同时取得执行权</td></tr></tbody></table></div>
+<p>暂停仍可能保留恢复所需资源，不能把零速或暂停当成任务已释放。单独启用某个高级模块也可能暴露控制入口，因此应按完整配置组合检查权限，不能只验证默认“全部开启”组合。</p>
+<h2 id="section-3">正确切换需要覆盖准备期间的状态变化</h2>
+<h3 id="section-4">停稳检查必须靠近真正切换的时刻</h3>
+<p>一个通用顺序是：拒绝活动任务冲突、准备并校验新资产、取得切换许可、在停止旧会话前重新检查新鲜状态，再按受控流程释放和启动。具体锁粒度需设计，不能在耗时准备过程中假定最初的停稳结果一直有效。</p>
+<p>例如读取大地图期间，机器人状态改变或里程计断流，准备前的检查不能为稍后切换背书。既要解决地图检查与使用的竞态，也要解决控制条件的时效性，见<a href="https://pdfstudent.github.io/entry/2026-12-29-map-transactions/" rel="noreferrer">地图保存与切换</a>。失败时要说明旧会话是否仍有效、控制权由谁持有，以及如何恢复，不能只返回一个加载失败提示。</p>
+<h3 id="section-5">通信实体本身也可能构成冲突</h3>
+<p>如果下层合同只允许单一发布者，另一个发布者即使没有发有效速度，也可能导致拒绝。把按钮变灰不一定销毁后端发布者；关闭一个入口还需确认实际实体、租约或仲裁状态已释放。反过来，发布者数量正确也不证明底层采用了命令或机器人产生了运动。</p>
+<p>日志管道断开不能中断必要的停车与释放步骤。清理应有明确的异常处理和可观察结果；零命令、实际停稳、业务终态与控制权释放是分别验证的条件。</p>
+<h2 id="section-6">怎样验证而不混淆证据</h2>
+<h3 id="section-7">异常分支和非默认组合也属于合同</h3>
+<p>检查损坏元数据、缺少必需资产、可选目录格式错误、准备期间里程计失效、暂停任务抢占、取消和迟到响应。预检与真正消费者尽量共用解析规则；一个坏地图条目不应使整个列表服务或正在运行的会话退出。</p>
+<p>原讨论报告过正常场景和隔离测试，也另外发现异常输入、时序窗口和非默认组合问题；后续接受它们延期，并没有提供修复证据。这里的建议不能写成所有分支已实现。公开文章只描述通用合同，不保存内部实现、接口名或发布进度。</p>
+<h3 id="section-8">静态就绪与行为成功分别报告</h3>
+<p>HTTP返回成功不保证WebSocket已就绪，服务名存在不保证任务执行成功，模拟底盘走完流程不保证真实接管。空站点表支持部分启动检查，不支持真实站点路由或视觉精停验收。完整边界见<a href="https://pdfstudent.github.io/entry/2026-12-29-deployment-evidence/" rel="noreferrer">部署证据层级</a>。</p></div></article></div></main><footer class="footer"><span>PDFstudent · Codex Knowledge Vault</span><span>脱敏发布 · 自动更新 · GitHub Pages</span></footer></div>
+
+</body>
+</html>
